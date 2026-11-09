@@ -5,19 +5,19 @@
 @tailwind utilities;
 
 :root {
-  --brand-50: #fdf8e8;
-  --brand-100: #f6ebc0;
-  --brand-200: #edd683;
-  --brand-300: #e1be48;
-  --brand-400: #d6a92f;
-  --brand-500: #c4961c;
-  --brand-900: #412f08;
-  --line: #2b2012;
-  --surface: #0f0b07;
-  --canvas: #080604;
-  --ink: #f7ebcb;
-  --ink-soft: #e6d6a0;
-  --ink-mute: #baa36a;
+  --brand-50: #eeedfc;
+  --brand-100: #e0e7ff;
+  --brand-200: #c7d2fe;
+  --brand-300: #818cf8;
+  --brand-400: #6366f1;
+  --brand-500: #4338ca;
+  --brand-900: #312e81;
+  --line: #e5e6f0;
+  --surface: #ffffff;
+  --canvas: #f3f4f9;
+  --ink: #0f172a;
+  --ink-soft: #3f4155;
+  --ink-mute: #6c6e85;
 }
 
 * {
@@ -36,8 +36,8 @@ body {
   font-family: "Manrope", "Inter", system-ui, sans-serif;
   color: var(--ink);
   background:
-    radial-gradient(circle at top, rgba(196, 150, 28, 0.14), transparent 28%),
-    linear-gradient(180deg, #080604 0%, #0d0905 50%, #120d07 100%);
+    radial-gradient(circle at top, rgba(67, 56, 202, 0.09), transparent 24%),
+    linear-gradient(180deg, #f8f8fc 0%, #f3f4f9 55%, #eef1f7 100%);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

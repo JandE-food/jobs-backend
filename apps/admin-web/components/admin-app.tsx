@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -325,7 +325,7 @@ function Card({ className, children }: { className?: string; children: ReactNode
   return (
     <div
       className={cn(
-        "rounded-[1.75rem] border border-[#342715]/90 bg-[#0f0b07]/95 shadow-[0_18px_45px_rgba(0,0,0,0.26)]",
+        "rounded-[1.75rem] border border-slate-200/90 bg-white/95 shadow-[0_18px_45px_rgba(15,23,42,0.06)]",
         className,
       )}
     >
@@ -345,16 +345,16 @@ function Button({
 }) {
   const variantClass =
     variant === "primary"
-      ? "bg-brand-500 text-[#140f08] hover:bg-brand-400"
+      ? "bg-indigo-700 text-white hover:bg-indigo-800"
       : variant === "outline"
-        ? "border border-[#4d3a1d] bg-[#14100c] text-[#f7ebcb] hover:bg-[#1a140e]"
-        : "text-[#f7ebcb] hover:bg-[#18130d]";
+        ? "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
+        : "text-slate-700 hover:bg-slate-100";
 
   return (
     <button
       type={type}
       className={cn(
-        "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400",
+        "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2",
         variantClass,
         className,
       )}
@@ -373,8 +373,8 @@ function Badge({
   tone?: "slate" | "indigo" | "emerald" | "amber";
 }) {
   const toneClass = {
-    slate: "bg-[#1a140d] text-[#d7c28b]",
-    indigo: "bg-brand-50/15 text-brand-200",
+    slate: "bg-slate-100 text-slate-700",
+    indigo: "bg-indigo-50 text-indigo-800",
     emerald: "bg-emerald-100 text-emerald-900",
     amber: "bg-amber-100 text-amber-900",
   }[tone];
@@ -901,10 +901,10 @@ function AdminAccessGate({ children }: { children: ReactNode }) {
     return (
       <div className="mx-auto flex min-h-screen max-w-7xl items-center justify-center px-6">
         <Card className="w-full max-w-xl p-10 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-50/10 text-brand-300">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
             <ShieldIcon className="h-6 w-6" />
           </div>
-          <p className="mt-5 text-sm text-[#e6d6a0]">Loading admin session...</p>
+          <p className="mt-5 text-sm text-slate-600">Loading admin session...</p>
         </Card>
       </div>
     );
@@ -931,11 +931,11 @@ function AdminSidebar() {
 
   return (
     <Card className="p-5">
-      <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-300">BEJELI Admin</p>
-      <h1 className="mt-2 font-['Sora'] text-2xl font-bold tracking-tight text-[#f7ebcb]">
+      <p className="text-xs font-bold uppercase tracking-[0.16em] text-indigo-600">BEJELI Admin</p>
+      <h1 className="mt-2 font-['Sora'] text-2xl font-bold tracking-tight text-slate-800">
         Separate admin web
       </h1>
-      <p className="mt-3 text-sm leading-7 text-[#e6d6a0]/80">
+      <p className="mt-3 text-sm leading-7 text-slate-600/80">
         Invite-only operational workspace. No public signup exists here.
       </p>
       <nav className="mt-6 space-y-2">
@@ -950,8 +950,8 @@ function AdminSidebar() {
               className={cn(
                 "flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm font-semibold transition-colors",
                 active
-                  ? "border-brand-400 bg-brand-500 text-[#140f08]"
-                  : "border-[#3a2c17] bg-[#14100c] text-[#f7ebcb] hover:bg-[#1a140e]",
+                  ? "border-indigo-600 bg-indigo-700 text-white"
+                  : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50",
               )}
             >
               <Icon className="h-4 w-4" />
@@ -984,9 +984,9 @@ function AdminShell({
         <div className="space-y-4">
           <AdminSidebar />
           <Card className="p-5">
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand-300">Signed in</p>
-            <p className="mt-2 font-semibold text-[#f7ebcb]">{user?.fullName}</p>
-            <p className="mt-1 text-sm text-[#e6d6a0]/72">{user?.email}</p>
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-indigo-600">Signed in</p>
+            <p className="mt-2 font-semibold text-slate-800">{user?.fullName}</p>
+            <p className="mt-1 text-sm text-slate-600/72">{user?.email}</p>
             <Button
               variant="outline"
               className="mt-4 w-full"
@@ -1003,13 +1003,13 @@ function AdminShell({
           <Card className="p-6 sm:p-8">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-300">
+                <p className="text-xs font-bold uppercase tracking-[0.16em] text-indigo-600">
                   Standalone admin dashboard
                 </p>
-                <h1 className="mt-2 font-['Sora'] text-3xl font-bold tracking-tight text-[#f7ebcb] sm:text-4xl">
+                <h1 className="mt-2 font-['Sora'] text-3xl font-bold tracking-tight text-slate-800 sm:text-4xl">
                   {title}
                 </h1>
-                <p className="mt-3 max-w-4xl text-sm leading-7 text-[#e6d6a0]/78 sm:text-base">
+                <p className="mt-3 max-w-4xl text-sm leading-7 text-slate-600/78 sm:text-base">
                   {description}
                 </p>
               </div>
@@ -1034,23 +1034,23 @@ function MetricCard({
 }) {
   return (
     <Card className="p-4">
-      <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#baa36a]">{label}</p>
-      <p className="mt-2 font-['Sora'] text-3xl font-bold text-[#f7ebcb]">{value}</p>
-      <p className="mt-2 text-sm text-[#e6d6a0]/72">{hint}</p>
+      <p className="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">{label}</p>
+      <p className="mt-2 font-['Sora'] text-3xl font-bold text-slate-800">{value}</p>
+      <p className="mt-2 text-sm text-slate-600/72">{hint}</p>
     </Card>
   );
 }
 
 function StatusBanner({ error, hint }: { error: string; hint: string }) {
   return (
-    <Card className={cn("p-4", error ? "border-rose-900/50 bg-rose-950/30" : "bg-[#0f0b07]/95")}>
+    <Card className={cn("p-4", error ? "border-rose-900/50 bg-rose-950/30" : "bg-white/95")}>
       <div className="flex items-start gap-3">
-        <div className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-full bg-brand-50/10 text-brand-300">
+        <div className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
           {error ? <AlertTriangleIcon className="h-5 w-5" /> : <CheckCircle2Icon className="h-5 w-5" />}
         </div>
         <div>
-          <p className="text-sm font-semibold text-[#f7ebcb]">{error || hint}</p>
-          {error ? <p className="mt-1 text-sm text-[#e6d6a0]/72">{hint}</p> : null}
+          <p className="text-sm font-semibold text-slate-800">{error || hint}</p>
+          {error ? <p className="mt-1 text-sm text-slate-600/72">{hint}</p> : null}
         </div>
       </div>
     </Card>
@@ -1060,11 +1060,11 @@ function StatusBanner({ error, hint }: { error: string; hint: string }) {
 function EmptyState({ title, copy }: { title: string; copy: string }) {
   return (
     <Card className="border-dashed p-8 text-center">
-      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-50/10 text-brand-300">
+      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
         <SearchIcon className="h-5 w-5" />
       </div>
-      <h2 className="mt-4 text-lg font-bold text-[#f7ebcb]">{title}</h2>
-      <p className="mt-2 text-sm leading-7 text-[#e6d6a0]/72">{copy}</p>
+      <h2 className="mt-4 text-lg font-bold text-slate-800">{title}</h2>
+      <p className="mt-2 text-sm leading-7 text-slate-600/72">{copy}</p>
     </Card>
   );
 }
@@ -1097,32 +1097,32 @@ function OverviewSection() {
       </section>
       <section className="grid gap-6 xl:grid-cols-[1.2fr,0.8fr]">
         <Card className="p-5">
-          <h2 className="text-xl font-bold text-[#f7ebcb]">Urgent alerts</h2>
+          <h2 className="text-xl font-bold text-slate-800">Urgent alerts</h2>
           <div className="mt-4 space-y-3">
             {moderationItems.slice(0, 4).map((item) => (
-              <div key={item.id} className="rounded-[1.4rem] border border-[#3a2c17] bg-[#15100a] p-4">
+              <div key={item.id} className="rounded-[1.4rem] border border-slate-200 bg-white p-4">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="font-semibold text-[#f7ebcb]">{item.title}</h3>
+                  <h3 className="font-semibold text-slate-800">{item.title}</h3>
                   <Badge tone={statusTone(item.priority)}>{item.priority}</Badge>
                   <Badge tone={statusTone(item.status)}>{item.status}</Badge>
                 </div>
-                <p className="mt-2 text-sm text-[#e6d6a0]/76">{item.note}</p>
+                <p className="mt-2 text-sm text-slate-600/76">{item.note}</p>
               </div>
             ))}
           </div>
         </Card>
         <Card className="p-5">
-          <h2 className="text-xl font-bold text-[#f7ebcb]">Revenue pressure</h2>
+          <h2 className="text-xl font-bold text-slate-800">Revenue pressure</h2>
           <div className="mt-4 space-y-3">
             {subscriptions
               .filter((item) => item.status === "past_due")
               .slice(0, 4)
               .map((item) => (
-                <div key={item.id} className="rounded-[1.4rem] border border-[#3a2c17] bg-[#15100a] p-4">
+                <div key={item.id} className="rounded-[1.4rem] border border-slate-200 bg-white p-4">
                   <div className="flex items-center justify-between gap-3">
                     <div>
-                      <p className="font-semibold text-[#f7ebcb]">{item.accountName}</p>
-                      <p className="text-sm text-[#e6d6a0]/72">{item.planId}</p>
+                      <p className="font-semibold text-slate-800">{item.accountName}</p>
+                      <p className="text-sm text-slate-600/72">{item.planId}</p>
                     </div>
                     <Badge tone={statusTone(item.status)}>{item.status}</Badge>
                   </div>
@@ -1132,15 +1132,15 @@ function OverviewSection() {
         </Card>
       </section>
       <Card className="p-5">
-        <h2 className="text-xl font-bold text-[#f7ebcb]">Recent admin actions</h2>
+        <h2 className="text-xl font-bold text-slate-800">Recent admin actions</h2>
         <div className="mt-4 grid gap-3 xl:grid-cols-3">
           {auditEntries.slice(0, 6).map((entry) => (
-            <div key={entry.id} className="rounded-[1.4rem] border border-[#3a2c17] bg-[#15100a] p-4">
+            <div key={entry.id} className="rounded-[1.4rem] border border-slate-200 bg-white p-4">
               <div className="flex flex-wrap items-center gap-2">
-                <p className="font-semibold text-[#f7ebcb]">{entry.actionType}</p>
+                <p className="font-semibold text-slate-800">{entry.actionType}</p>
                 <Badge tone={statusTone(entry.severity)}>{entry.severity}</Badge>
               </div>
-              <p className="mt-2 text-sm text-[#e6d6a0]/76">{entry.reason}</p>
+              <p className="mt-2 text-sm text-slate-600/76">{entry.reason}</p>
             </div>
           ))}
         </div>
@@ -1193,7 +1193,7 @@ function UsersSection() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search name, email, or skills"
-              className="min-h-12 w-full rounded-full border border-[#3a2c17] bg-[#16110b] px-4 text-sm text-[#f7ebcb] outline-none placeholder:text-[#baa36a] focus:border-brand-500"
+              className="min-h-12 w-full rounded-full border border-slate-200 bg-white px-4 text-sm text-slate-800 outline-none placeholder:text-slate-500 focus:border-indigo-600"
             />
           </Card>
           <div className="space-y-3">
@@ -1206,15 +1206,15 @@ function UsersSection() {
                   className={cn(
                     "w-full rounded-[1.5rem] border p-4 text-left transition-colors",
                     item.id === selected?.id
-                      ? "border-brand-500 bg-[#171108]"
-                      : "border-[#3a2c17] bg-[#0f0b07] hover:bg-[#15100a]",
+                      ? "border-indigo-600 bg-indigo-50"
+                      : "border-slate-200 bg-white hover:bg-white",
                   )}
                 >
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="font-semibold text-[#f7ebcb]">{item.fullName}</h2>
+                    <h2 className="font-semibold text-slate-800">{item.fullName}</h2>
                     <Badge tone={statusTone(item.accountStatus)}>{item.accountStatus}</Badge>
                   </div>
-                  <p className="mt-2 text-sm text-[#e6d6a0]/72">{item.email}</p>
+                  <p className="mt-2 text-sm text-slate-600/72">{item.email}</p>
                 </button>
               ))
             ) : (
@@ -1226,12 +1226,12 @@ function UsersSection() {
           {selected ? (
             <>
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-2xl font-bold text-[#f7ebcb]">{selected.fullName}</h2>
+                <h2 className="text-2xl font-bold text-slate-800">{selected.fullName}</h2>
                 <Badge tone={statusTone(selected.accountStatus)}>{selected.accountStatus}</Badge>
                 <Badge tone={statusTone(selected.subscriptionPlan)}>{selected.subscriptionPlan}</Badge>
               </div>
-              <p className="mt-2 text-sm text-[#e6d6a0]/72">{selected.email}</p>
-              <p className="mt-3 text-sm leading-7 text-[#e6d6a0]/78">{selected.summary}</p>
+              <p className="mt-2 text-sm text-slate-600/72">{selected.email}</p>
+              <p className="mt-3 text-sm leading-7 text-slate-600/78">{selected.summary}</p>
               <div className="mt-5 grid gap-4 md:grid-cols-3">
                 <MetricCard label="Used this month" value={selected.endorsementsUsedThisMonth} hint="Endorsement usage." />
                 <MetricCard label="Remaining" value={selected.remainingEndorsements} hint="Current balance." />
@@ -1335,12 +1335,12 @@ function ModerationSection() {
               <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="font-semibold text-[#f7ebcb]">{item.title}</h2>
+                    <h2 className="font-semibold text-slate-800">{item.title}</h2>
                     <Badge tone={statusTone(item.priority)}>{item.priority}</Badge>
                     <Badge tone={statusTone(item.status)}>{item.status}</Badge>
                   </div>
-                  <p className="mt-2 text-sm text-[#e6d6a0]/72">{item.subject}</p>
-                  <p className="mt-2 text-sm leading-7 text-[#e6d6a0]/78">{item.note}</p>
+                  <p className="mt-2 text-sm text-slate-600/72">{item.subject}</p>
+                  <p className="mt-2 text-sm leading-7 text-slate-600/78">{item.note}</p>
                 </div>
                 <Button
                   disabled={busyId === item.id || item.actionLabel === "Reviewed" || item.actionLabel === "Verified"}
@@ -1393,16 +1393,16 @@ function SubscriptionsSection() {
               className={cn(
                 "w-full rounded-[1.5rem] border p-4 text-left transition-colors",
                 item.id === selected?.id
-                  ? "border-brand-500 bg-[#171108]"
-                  : "border-[#3a2c17] bg-[#0f0b07] hover:bg-[#15100a]",
+                  ? "border-indigo-600 bg-indigo-50"
+                  : "border-slate-200 bg-white hover:bg-white",
               )}
             >
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="font-semibold text-[#f7ebcb]">{item.accountName}</h2>
+                <h2 className="font-semibold text-slate-800">{item.accountName}</h2>
                 <Badge tone={statusTone(item.status)}>{item.status}</Badge>
                 <Badge tone={statusTone(item.planId)}>{item.planId}</Badge>
               </div>
-              <p className="mt-2 text-sm text-[#e6d6a0]/72">
+              <p className="mt-2 text-sm text-slate-600/72">
                 {item.endorsementsUsedThisMonth}/{item.monthlyEndorsementLimit} endorsements used
               </p>
             </button>
@@ -1412,10 +1412,10 @@ function SubscriptionsSection() {
           {selected ? (
             <>
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-2xl font-bold text-[#f7ebcb]">{selected.accountName}</h2>
+                <h2 className="text-2xl font-bold text-slate-800">{selected.accountName}</h2>
                 <Badge tone={statusTone(selected.status)}>{selected.status}</Badge>
               </div>
-              <p className="mt-2 text-sm text-[#e6d6a0]/72">{selected.notes}</p>
+              <p className="mt-2 text-sm text-slate-600/72">{selected.notes}</p>
               <div className="mt-5 grid gap-4 md:grid-cols-3">
                 <MetricCard label="Monthly limit" value={selected.monthlyEndorsementLimit} hint="Plan cap." />
                 <MetricCard label="Used this month" value={selected.endorsementsUsedThisMonth} hint="Current cycle usage." />
@@ -1453,13 +1453,13 @@ function AuditSection() {
               <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="font-semibold text-[#f7ebcb]">{entry.actionType}</h2>
+                    <h2 className="font-semibold text-slate-800">{entry.actionType}</h2>
                     <Badge tone={statusTone(entry.severity)}>{entry.severity}</Badge>
                     <Badge tone="slate">{entry.entityType}</Badge>
                   </div>
-                  <p className="mt-2 text-sm text-[#e6d6a0]/72">{entry.reason}</p>
+                  <p className="mt-2 text-sm text-slate-600/72">{entry.reason}</p>
                 </div>
-                <p className="text-sm text-[#e6d6a0]/68">{entry.createdLabel}</p>
+                <p className="text-sm text-slate-500/68">{entry.createdLabel}</p>
               </div>
             </Card>
           ))
@@ -1578,7 +1578,7 @@ function SupportSection() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search name, email, risk, or account state"
-              className="min-h-12 w-full rounded-full border border-[#3a2c17] bg-[#16110b] px-4 text-sm text-[#f7ebcb] outline-none placeholder:text-[#baa36a] focus:border-brand-500"
+              className="min-h-12 w-full rounded-full border border-slate-200 bg-white px-4 text-sm text-slate-800 outline-none placeholder:text-slate-500 focus:border-indigo-600"
             />
           </Card>
           <div className="space-y-3">
@@ -1591,17 +1591,17 @@ function SupportSection() {
                   className={cn(
                     "w-full rounded-[1.5rem] border p-4 text-left transition-colors",
                     item.id === selected?.id
-                      ? "border-brand-500 bg-[#171108]"
-                      : "border-[#3a2c17] bg-[#0f0b07] hover:bg-[#15100a]",
+                      ? "border-indigo-600 bg-indigo-50"
+                      : "border-slate-200 bg-white hover:bg-white",
                   )}
                 >
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="font-semibold text-[#f7ebcb]">{item.fullName}</h2>
+                    <h2 className="font-semibold text-slate-800">{item.fullName}</h2>
                     <Badge tone={statusTone(item.accountStatus)}>{item.accountStatus}</Badge>
                     <Badge tone={statusTone(item.riskLevel)}>{item.riskLevel}</Badge>
                   </div>
-                  <p className="mt-2 text-sm text-[#e6d6a0]/72">{item.email}</p>
-                  <p className="mt-2 text-sm text-[#e6d6a0]/68">
+                  <p className="mt-2 text-sm text-slate-600/72">{item.email}</p>
+                  <p className="mt-2 text-sm text-slate-500/68">
                     {item.openReports} reports · {item.openTickets} tickets · {item.subscriptionPlan}
                   </p>
                 </button>
@@ -1618,20 +1618,20 @@ function SupportSection() {
           {selected ? (
             <>
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-2xl font-bold text-[#f7ebcb]">{selected.fullName}</h2>
+                <h2 className="text-2xl font-bold text-slate-800">{selected.fullName}</h2>
                 <Badge tone={statusTone(selected.accountStatus)}>{selected.accountStatus}</Badge>
                 <Badge tone={statusTone(selected.riskLevel)}>{selected.riskLevel}</Badge>
               </div>
-              <p className="mt-2 text-sm text-[#e6d6a0]/72">{selected.email}</p>
-              <p className="mt-3 text-sm leading-7 text-[#e6d6a0]/78">{selected.summary}</p>
+              <p className="mt-2 text-sm text-slate-600/72">{selected.email}</p>
+              <p className="mt-3 text-sm leading-7 text-slate-600/78">{selected.summary}</p>
               <div className="mt-5 grid gap-4 md:grid-cols-3">
                 <MetricCard label="Open reports" value={selected.openReports} hint="Trust and safety signals." />
                 <MetricCard label="Support tickets" value={selected.openTickets} hint="Support queue pressure." />
                 <MetricCard label="Remaining quota" value={selected.remainingEndorsements} hint="Current entitlement balance." />
               </div>
-              <div className="mt-5 rounded-[1.4rem] border border-[#3a2c17] bg-[#15100a] p-4">
-                <p className="text-sm font-semibold text-[#f7ebcb]">Privacy action</p>
-                <p className="mt-2 text-sm leading-7 text-[#e6d6a0]/78">
+              <div className="mt-5 rounded-[1.4rem] border border-slate-200 bg-white p-4">
+                <p className="text-sm font-semibold text-slate-800">Privacy action</p>
+                <p className="mt-2 text-sm leading-7 text-slate-600/78">
                   This action anonymizes the user email, completes requested deletion records, and cancels subscription access through the backend privacy route.
                 </p>
                 <Button className="mt-4" onClick={() => void handlePrivacyDelete()} disabled={busyDelete}>
@@ -1707,18 +1707,18 @@ function DiscoverySection() {
       </section>
       <section className="grid gap-6 xl:grid-cols-3">
         <Card className="p-5">
-          <h2 className="text-xl font-bold text-[#f7ebcb]">Top talent locations</h2>
+          <h2 className="text-xl font-bold text-slate-800">Top talent locations</h2>
           <div className="mt-4 space-y-3">
             {topLocations.map(([location, total]) => (
-              <div key={location} className="flex items-center justify-between rounded-[1.4rem] border border-[#3a2c17] bg-[#15100a] p-4">
-                <span className="font-semibold text-[#f7ebcb]">{location}</span>
+              <div key={location} className="flex items-center justify-between rounded-[1.4rem] border border-slate-200 bg-white p-4">
+                <span className="font-semibold text-slate-800">{location}</span>
                 <Badge tone="indigo">{total}</Badge>
               </div>
             ))}
           </div>
         </Card>
         <Card className="p-5">
-          <h2 className="text-xl font-bold text-[#f7ebcb]">Top indexed skills</h2>
+          <h2 className="text-xl font-bold text-slate-800">Top indexed skills</h2>
           <div className="mt-4 flex flex-wrap gap-2">
             {topSkills.map(([skill, total]) => (
               <Badge key={skill} tone="slate">
@@ -1728,15 +1728,15 @@ function DiscoverySection() {
           </div>
         </Card>
         <Card className="p-5">
-          <h2 className="text-xl font-bold text-[#f7ebcb]">Company readiness</h2>
+          <h2 className="text-xl font-bold text-slate-800">Company readiness</h2>
           <div className="mt-4 space-y-3">
             {companies.slice(0, 5).map((company) => (
-              <div key={company.id} className="rounded-[1.4rem] border border-[#3a2c17] bg-[#15100a] p-4">
+              <div key={company.id} className="rounded-[1.4rem] border border-slate-200 bg-white p-4">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-semibold text-[#f7ebcb]">{company.name}</p>
+                  <p className="font-semibold text-slate-800">{company.name}</p>
                   <Badge tone={statusTone(company.verification_status)}>{company.verification_status}</Badge>
                 </div>
-                <p className="mt-2 text-sm text-[#e6d6a0]/72">
+                <p className="mt-2 text-sm text-slate-600/72">
                   {company.job_count} live jobs · {company.queued_jobs} queued roles
                 </p>
               </div>
@@ -1774,20 +1774,20 @@ function SettingsSection() {
       />
       <section className="grid gap-6 xl:grid-cols-2">
         <Card className="p-5">
-          <h2 className="text-xl font-bold text-[#f7ebcb]">Governance guardrails</h2>
+          <h2 className="text-xl font-bold text-slate-800">Governance guardrails</h2>
           <div className="mt-4 space-y-3">
             {governanceRules.map((rule) => (
-              <div key={rule} className="rounded-[1.4rem] border border-[#3a2c17] bg-[#15100a] p-4 text-sm leading-7 text-[#e6d6a0]/80">
+              <div key={rule} className="rounded-[1.4rem] border border-slate-200 bg-white p-4 text-sm leading-7 text-slate-600/80">
                 {rule}
               </div>
             ))}
           </div>
         </Card>
         <Card className="p-5">
-          <h2 className="text-xl font-bold text-[#f7ebcb]">Access and separation controls</h2>
+          <h2 className="text-xl font-bold text-slate-800">Access and separation controls</h2>
           <div className="mt-4 space-y-3">
             {platformControls.map((control) => (
-              <div key={control} className="rounded-[1.4rem] border border-[#3a2c17] bg-[#15100a] p-4 text-sm leading-7 text-[#e6d6a0]/80">
+              <div key={control} className="rounded-[1.4rem] border border-slate-200 bg-white p-4 text-sm leading-7 text-slate-600/80">
                 {control}
               </div>
             ))}
@@ -1888,7 +1888,7 @@ function ContentSection() {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search by author, email, tag, or post text"
-            className="min-h-12 w-full rounded-full border border-[#3a2c17] bg-[#16110b] px-4 text-sm text-[#f7ebcb] outline-none placeholder:text-[#baa36a] focus:border-brand-500"
+            className="min-h-12 w-full rounded-full border border-slate-200 bg-white px-4 text-sm text-slate-800 outline-none placeholder:text-slate-500 focus:border-indigo-600"
           />
         </Card>
         <Card className="p-4">
@@ -1897,7 +1897,7 @@ function ContentSection() {
             onChange={(event) =>
               setChannel(event.target.value as "all" | "Work" | "Showcase" | "Local")
             }
-            className="min-h-12 w-full rounded-full border border-[#3a2c17] bg-[#16110b] px-4 text-sm text-[#f7ebcb] outline-none focus:border-brand-500"
+            className="min-h-12 w-full rounded-full border border-slate-200 bg-white px-4 text-sm text-slate-800 outline-none focus:border-indigo-600"
           >
             <option value="all">All channels</option>
             <option value="Work">Work</option>
@@ -1913,16 +1913,16 @@ function ContentSection() {
               <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="font-bold text-[#f7ebcb]">{item.userFullName}</h2>
+                    <h2 className="font-bold text-slate-800">{item.userFullName}</h2>
                     <Badge tone="indigo">{item.post.channel}</Badge>
                     <Badge tone={item.post.media.length ? "emerald" : "slate"}>
                       {item.post.media.length ? `${item.post.media.length} media` : "Text only"}
                     </Badge>
                   </div>
-                  <p className="mt-2 text-sm text-[#e6d6a0]/76">
+                  <p className="mt-2 text-sm text-slate-600/76">
                     {item.userEmail} · {item.userRole} · {new Date(item.updatedAt).toLocaleString()}
                   </p>
-                  <p className="mt-3 text-sm leading-7 text-[#e6d6a0]/82">{item.post.body || "No body text."}</p>
+                  <p className="mt-3 text-sm leading-7 text-slate-600/82">{item.post.body || "No body text."}</p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     {item.post.tags.length ? (
                       item.post.tags.map((tag) => (
@@ -1936,8 +1936,8 @@ function ContentSection() {
                   </div>
                 </div>
                 <div className="w-full max-w-xs space-y-3">
-                  <div className="rounded-[1.4rem] border border-[#3a2c17] bg-[#15100a] p-4 text-sm text-[#e6d6a0]/78">
-                    <p className="font-semibold text-[#f7ebcb]">Review signal</p>
+                  <div className="rounded-[1.4rem] border border-slate-200 bg-white p-4 text-sm text-slate-600/78">
+                    <p className="font-semibold text-slate-800">Review signal</p>
                     <p className="mt-2">
                       {item.post.channel === "Local"
                         ? "Local-discovery post"
@@ -2121,22 +2121,22 @@ function FinanceSection() {
       <section className="grid gap-6 xl:grid-cols-[1.1fr,0.9fr]">
         <Card className="p-5">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-xl font-bold text-[#f7ebcb]">At-risk subscriptions</h2>
+            <h2 className="text-xl font-bold text-slate-800">At-risk subscriptions</h2>
             <Badge tone="amber">{atRiskSubscriptions.length} follow-ups</Badge>
           </div>
           <div className="mt-4 space-y-3">
             {atRiskSubscriptions.length ? (
               atRiskSubscriptions.map((item) => (
-                <div key={item.id} className="rounded-[1.4rem] border border-[#3a2c17] bg-[#15100a] p-4">
+                <div key={item.id} className="rounded-[1.4rem] border border-slate-200 bg-white p-4">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-semibold text-[#f7ebcb]">{item.accountName}</p>
+                    <p className="font-semibold text-slate-800">{item.accountName}</p>
                     <Badge tone={statusTone(item.status)}>{item.status}</Badge>
                     <Badge tone="slate">{item.billingProvider}</Badge>
                   </div>
-                  <p className="mt-2 text-sm text-[#e6d6a0]/76">
+                  <p className="mt-2 text-sm text-slate-600/76">
                     {item.planId} · renews in {item.renewsLabel} · {item.notes}
                   </p>
-                  <p className="mt-2 text-sm text-[#e6d6a0]/72">
+                  <p className="mt-2 text-sm text-slate-600/72">
                     Used {item.endorsementsUsedThisMonth} / {item.monthlyEndorsementLimit} monthly endorsements
                   </p>
                 </div>
@@ -2147,17 +2147,17 @@ function FinanceSection() {
           </div>
         </Card>
         <Card className="p-5">
-          <h2 className="text-xl font-bold text-[#f7ebcb]">Provider mix</h2>
+          <h2 className="text-xl font-bold text-slate-800">Provider mix</h2>
           <div className="mt-4 space-y-3">
             {providerMix.map(([provider, total]) => (
-              <div key={provider} className="flex items-center justify-between rounded-[1.4rem] border border-[#3a2c17] bg-[#15100a] p-4">
-                <span className="font-semibold capitalize text-[#f7ebcb]">{provider}</span>
+              <div key={provider} className="flex items-center justify-between rounded-[1.4rem] border border-slate-200 bg-white p-4">
+                <span className="font-semibold capitalize text-slate-800">{provider}</span>
                 <Badge tone="indigo">{total}</Badge>
               </div>
             ))}
           </div>
-          <div className="mt-5 rounded-[1.4rem] border border-[#3a2c17] bg-[#15100a] p-4 text-sm text-[#e6d6a0]/78">
-            <p className="font-semibold text-[#f7ebcb]">Escrow risk</p>
+          <div className="mt-5 rounded-[1.4rem] border border-slate-200 bg-white p-4 text-sm text-slate-600/78">
+            <p className="font-semibold text-slate-800">Escrow risk</p>
             <p className="mt-2">
               {disputedBookings.length} disputed bookings with {formatCurrencyMinor((overview?.stats.disputedEscrow ?? 0) * 100)} currently marked as disputed value.
             </p>
@@ -2167,24 +2167,24 @@ function FinanceSection() {
       <section className="grid gap-6 xl:grid-cols-[1.05fr,0.95fr]">
         <Card className="p-5">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-xl font-bold text-[#f7ebcb]">Disputed escrow queue</h2>
+            <h2 className="text-xl font-bold text-slate-800">Disputed escrow queue</h2>
             <Badge tone="amber">{disputedBookings.length} disputed</Badge>
           </div>
           <div className="mt-4 space-y-3">
             {disputedBookings.length ? (
               disputedBookings.map((item) => (
-                <div key={item.id} className="rounded-[1.4rem] border border-[#3a2c17] bg-[#15100a] p-4">
+                <div key={item.id} className="rounded-[1.4rem] border border-slate-200 bg-white p-4">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-semibold text-[#f7ebcb]">{item.title}</p>
+                    <p className="font-semibold text-slate-800">{item.title}</p>
                     <Badge tone="amber">{item.status}</Badge>
                   </div>
-                  <p className="mt-2 text-sm text-[#e6d6a0]/76">
+                  <p className="mt-2 text-sm text-slate-600/76">
                     {item.worker_name} · {item.company_name ?? "Direct booking"} · {item.location}
                   </p>
-                  <p className="mt-2 text-sm text-[#e6d6a0]/72">
+                  <p className="mt-2 text-sm text-slate-600/72">
                     Gross {formatCurrencyMinor(item.amount_minor)} · Platform {formatCurrencyMinor(item.platform_fee_minor)} · Worker {formatCurrencyMinor(item.worker_amount_minor)}
                   </p>
-                  <p className="mt-2 text-sm leading-7 text-[#e6d6a0]/78">
+                  <p className="mt-2 text-sm leading-7 text-slate-600/78">
                     {item.dispute_reason || item.milestone_note || "Awaiting finance review."}
                   </p>
                   <Button
@@ -2206,17 +2206,17 @@ function FinanceSection() {
           </div>
         </Card>
         <Card className="p-5">
-          <h2 className="text-xl font-bold text-[#f7ebcb]">Create refund request</h2>
+          <h2 className="text-xl font-bold text-slate-800">Create refund request</h2>
           {selectedBooking ? (
             <div className="mt-4 space-y-4">
-              <div className="rounded-[1.4rem] border border-[#3a2c17] bg-[#15100a] p-4 text-sm text-[#e6d6a0]/78">
-                <p className="font-semibold text-[#f7ebcb]">{selectedBooking.title}</p>
+              <div className="rounded-[1.4rem] border border-slate-200 bg-white p-4 text-sm text-slate-600/78">
+                <p className="font-semibold text-slate-800">{selectedBooking.title}</p>
                 <p className="mt-2">
                   {selectedBooking.worker_name} · {selectedBooking.company_name ?? "Direct booking"}
                 </p>
                 <p className="mt-2">Booking total {formatCurrencyMinor(selectedBooking.amount_minor)}</p>
               </div>
-              <label className="grid gap-2 text-sm font-semibold text-[#f7ebcb]">
+              <label className="grid gap-2 text-sm font-semibold text-slate-800">
                 Booking
                 <select
                   value={selectedBookingId}
@@ -2228,7 +2228,7 @@ function FinanceSection() {
                       setRefundAmount(String(nextBooking.amount_minor));
                     }
                   }}
-                  className="min-h-12 rounded-[1rem] border border-[#3a2c17] bg-[#14100c] px-4 text-sm text-[#f7ebcb] outline-none focus:border-brand-400"
+                  className="min-h-12 rounded-[1rem] border border-slate-200 bg-white px-4 text-sm text-slate-800 outline-none focus:border-indigo-600"
                 >
                   {overview?.bookings.map((item) => (
                     <option key={item.id} value={item.id}>
@@ -2237,31 +2237,31 @@ function FinanceSection() {
                   ))}
                 </select>
               </label>
-              <label className="grid gap-2 text-sm font-semibold text-[#f7ebcb]">
+              <label className="grid gap-2 text-sm font-semibold text-slate-800">
                 Refund amount in minor units
                 <input
                   value={refundAmount}
                   onChange={(event) => setRefundAmount(event.target.value)}
                   inputMode="numeric"
-                  className="min-h-12 rounded-[1rem] border border-[#3a2c17] bg-[#14100c] px-4 text-sm text-[#f7ebcb] outline-none focus:border-brand-400"
+                  className="min-h-12 rounded-[1rem] border border-slate-200 bg-white px-4 text-sm text-slate-800 outline-none focus:border-indigo-600"
                 />
               </label>
-              <label className="grid gap-2 text-sm font-semibold text-[#f7ebcb]">
+              <label className="grid gap-2 text-sm font-semibold text-slate-800">
                 Refund reason
                 <textarea
                   rows={3}
                   value={refundReason}
                   onChange={(event) => setRefundReason(event.target.value)}
-                  className="rounded-[1rem] border border-[#3a2c17] bg-[#14100c] px-4 py-3 text-sm text-[#f7ebcb] outline-none focus:border-brand-400"
+                  className="rounded-[1rem] border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 outline-none focus:border-indigo-600"
                 />
               </label>
-              <label className="grid gap-2 text-sm font-semibold text-[#f7ebcb]">
+              <label className="grid gap-2 text-sm font-semibold text-slate-800">
                 Internal note
                 <textarea
                   rows={3}
                   value={refundNote}
                   onChange={(event) => setRefundNote(event.target.value)}
-                  className="rounded-[1rem] border border-[#3a2c17] bg-[#14100c] px-4 py-3 text-sm text-[#f7ebcb] outline-none focus:border-brand-400"
+                  className="rounded-[1rem] border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 outline-none focus:border-indigo-600"
                 />
               </label>
               <Button
@@ -2279,25 +2279,25 @@ function FinanceSection() {
       <section>
         <Card className="p-5">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-xl font-bold text-[#f7ebcb]">Refund workflow</h2>
+            <h2 className="text-xl font-bold text-slate-800">Refund workflow</h2>
             <Badge tone="indigo">{refunds.length} records</Badge>
           </div>
           <div className="mt-4 space-y-3">
             {refunds.length ? (
               refunds.map((refund) => (
-                <div key={refund.id} className="rounded-[1.4rem] border border-[#3a2c17] bg-[#15100a] p-4">
+                <div key={refund.id} className="rounded-[1.4rem] border border-slate-200 bg-white p-4">
                   <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="font-semibold text-[#f7ebcb]">{refund.booking_title}</p>
+                        <p className="font-semibold text-slate-800">{refund.booking_title}</p>
                         <Badge tone={statusTone(refund.status)}>{refund.status}</Badge>
                         {refund.second_approval_required ? <Badge tone="amber">Second approval</Badge> : null}
                       </div>
-                      <p className="mt-2 text-sm text-[#e6d6a0]/76">
+                      <p className="mt-2 text-sm text-slate-600/76">
                         {refund.worker_name} · {refund.company_name ?? "Direct booking"} · {formatCurrencyMinor(refund.amount_minor)}
                       </p>
-                      <p className="mt-2 text-sm leading-7 text-[#e6d6a0]/82">{refund.reason}</p>
-                      <p className="mt-2 text-sm text-[#e6d6a0]/64">
+                      <p className="mt-2 text-sm leading-7 text-slate-600/82">{refund.reason}</p>
+                      <p className="mt-2 text-sm text-slate-500/64">
                         Requested by {refund.requester_label} · {new Date(refund.created_at).toLocaleString()}
                         {refund.approver_label ? ` · Approved by ${refund.approver_label}` : ""}
                       </p>
@@ -2398,11 +2398,11 @@ export function AdminLoginPage() {
     <div className="mx-auto flex min-h-screen max-w-6xl items-center justify-center px-4 py-10 sm:px-6">
       <div className="grid w-full gap-6 lg:grid-cols-[1.05fr,0.95fr]">
         <Card className="p-8 sm:p-10">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-300">BEJELI Admin</p>
-          <h1 className="mt-3 font-['Sora'] text-4xl font-bold tracking-tight text-[#f7ebcb]">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-indigo-600">BEJELI Admin</p>
+          <h1 className="mt-3 font-['Sora'] text-4xl font-bold tracking-tight text-slate-800">
             Separate admin web
           </h1>
-          <p className="mt-4 max-w-2xl text-sm leading-8 text-[#e6d6a0]/80 sm:text-base">
+          <p className="mt-4 max-w-2xl text-sm leading-8 text-slate-600/80 sm:text-base">
             This dashboard is separate from the company and user web. Only admin accounts can sign in
             here, and access is invite-only. There is no signup route in this application.
           </p>
@@ -2415,40 +2415,40 @@ export function AdminLoginPage() {
               ["Moderation", "Safety decisions"],
               ["Audit", "Internal accountability"],
             ].map(([title, copy]) => (
-              <div key={title} className="rounded-[1.4rem] border border-[#3a2c17] bg-[#15100a] p-4">
-                <p className="font-semibold text-[#f7ebcb]">{title}</p>
-                <p className="mt-2 text-sm text-[#e6d6a0]/72">{copy}</p>
+              <div key={title} className="rounded-[1.4rem] border border-slate-200 bg-white p-4">
+                <p className="font-semibold text-slate-800">{title}</p>
+                <p className="mt-2 text-sm text-slate-600/72">{copy}</p>
               </div>
             ))}
           </div>
         </Card>
         <Card className="p-8 sm:p-10">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-300">Admin sign in</p>
-          <h2 className="mt-2 text-2xl font-bold text-[#f7ebcb]">Use invited admin credentials</h2>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-indigo-600">Admin sign in</p>
+          <h2 className="mt-2 text-2xl font-bold text-slate-800">Use invited admin credentials</h2>
           <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
             <label className="block">
-              <span className="mb-2 block text-sm font-semibold text-[#e6d6a0]">Email</span>
+              <span className="mb-2 block text-sm font-semibold text-slate-600">Email</span>
               <input
                 type="email"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder="admin@bejeli.com"
-                className="min-h-12 w-full rounded-2xl border border-[#3a2c17] bg-[#14100c] px-4 text-[#f7ebcb] outline-none placeholder:text-[#baa36a] focus:border-brand-500"
+                className="min-h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-slate-800 outline-none placeholder:text-slate-500 focus:border-indigo-600"
                 required
               />
             </label>
             <label className="block">
-              <span className="mb-2 block text-sm font-semibold text-[#e6d6a0]">Password</span>
+              <span className="mb-2 block text-sm font-semibold text-slate-600">Password</span>
               <input
                 type="password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 placeholder="Enter your admin password"
-                className="min-h-12 w-full rounded-2xl border border-[#3a2c17] bg-[#14100c] px-4 text-[#f7ebcb] outline-none placeholder:text-[#baa36a] focus:border-brand-500"
+                className="min-h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-slate-800 outline-none placeholder:text-slate-500 focus:border-indigo-600"
                 required
               />
             </label>
-            {error ? <p className="text-sm text-amber-200">{error}</p> : null}
+            {error ? <p className="text-sm text-rose-600">{error}</p> : null}
             <Button className="w-full" type="submit" disabled={busy}>
               {busy ? "Signing in..." : "Sign in to admin"}
             </Button>
@@ -2489,3 +2489,5 @@ export function AdminSectionPage({
     </AdminAccessGate>
   );
 }
+
+
