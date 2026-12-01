@@ -36,8 +36,9 @@ body {
   font-family: "Manrope", "Inter", system-ui, sans-serif;
   color: var(--ink);
   background:
-    radial-gradient(circle at top, rgba(67, 56, 202, 0.09), transparent 24%),
-    linear-gradient(180deg, #f8f8fc 0%, #f3f4f9 55%, #eef1f7 100%);
+    radial-gradient(circle at top, rgba(99, 102, 241, 0.1), transparent 24%),
+    radial-gradient(circle at 100% 0%, rgba(129, 140, 248, 0.14), transparent 26%),
+    linear-gradient(180deg, #f8faff 0%, #f1f5fb 48%, #ecf1f8 100%);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

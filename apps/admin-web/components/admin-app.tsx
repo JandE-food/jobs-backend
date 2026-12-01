@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -325,7 +325,7 @@ function Card({ className, children }: { className?: string; children: ReactNode
   return (
     <div
       className={cn(
-        "rounded-[1.75rem] border border-slate-200/90 bg-white/95 shadow-[0_18px_45px_rgba(15,23,42,0.06)]",
+        "rounded-[1.75rem] border border-indigo-100/80 bg-white/86 shadow-[0_22px_60px_rgba(79,70,229,0.08)] backdrop-blur-md",
         className,
       )}
     >
@@ -345,10 +345,10 @@ function Button({
 }) {
   const variantClass =
     variant === "primary"
-      ? "bg-indigo-700 text-white hover:bg-indigo-800"
+      ? "bg-indigo-700 text-white shadow-[0_18px_40px_rgba(79,70,229,0.24)] hover:bg-indigo-800"
       : variant === "outline"
-        ? "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
-        : "text-slate-700 hover:bg-slate-100";
+        ? "border border-indigo-200/80 bg-white/92 text-indigo-900 hover:bg-indigo-50"
+        : "text-indigo-900 hover:bg-indigo-50";
 
   return (
     <button
@@ -373,8 +373,8 @@ function Badge({
   tone?: "slate" | "indigo" | "emerald" | "amber";
 }) {
   const toneClass = {
-    slate: "bg-slate-100 text-slate-700",
-    indigo: "bg-indigo-50 text-indigo-800",
+    slate: "bg-indigo-50 text-indigo-800",
+    indigo: "bg-indigo-100 text-indigo-900",
     emerald: "bg-emerald-100 text-emerald-900",
     amber: "bg-amber-100 text-amber-900",
   }[tone];
@@ -930,14 +930,16 @@ function AdminSidebar() {
   ];
 
   return (
-    <Card className="p-5">
+    <Card className="overflow-hidden border-indigo-200/80 bg-[radial-gradient(circle_at_top,_rgba(99,102,241,0.16),_transparent_34%),linear-gradient(180deg,rgba(255,255,255,0.97)_0%,rgba(238,242,255,0.96)_100%)] p-5">
+      <div className="rounded-[1.45rem] border border-white/70 bg-white/70 p-4 shadow-[0_14px_34px_rgba(79,70,229,0.08)]">
       <p className="text-xs font-bold uppercase tracking-[0.16em] text-indigo-600">BEJELI Admin</p>
-      <h1 className="mt-2 font-['Sora'] text-2xl font-bold tracking-tight text-slate-800">
+      <h1 className="mt-2 font-['Sora'] text-2xl font-bold tracking-tight text-slate-900">
         Separate admin web
       </h1>
       <p className="mt-3 text-sm leading-7 text-slate-600/80">
         Invite-only operational workspace. No public signup exists here.
       </p>
+      </div>
       <nav className="mt-6 space-y-2">
         {items.map((item) => {
           const active = pathname === item.href || pathname === `/admin${item.href}`;
@@ -948,10 +950,10 @@ function AdminSidebar() {
               key={item.href}
               href={item.href}
               className={cn(
-                "flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm font-semibold transition-colors",
+                "flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm font-semibold transition-all duration-200",
                 active
-                  ? "border-indigo-600 bg-indigo-700 text-white"
-                  : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50",
+                  ? "border-indigo-600 bg-indigo-700 text-white shadow-[0_18px_40px_rgba(79,70,229,0.22)]"
+                  : "border-indigo-100/90 bg-white/88 text-slate-800 hover:border-indigo-200 hover:bg-indigo-50/70 hover:text-indigo-900",
               )}
             >
               <Icon className="h-4 w-4" />
@@ -960,6 +962,12 @@ function AdminSidebar() {
           );
         })}
       </nav>
+      <div className="mt-6 rounded-[1.45rem] border border-indigo-100/80 bg-white/78 p-4">
+        <p className="text-xs font-bold uppercase tracking-[0.14em] text-indigo-600">Theme sync</p>
+        <p className="mt-2 text-sm leading-7 text-slate-600/78">
+          Dashboard surfaces now follow the same purple-and-white visual system used in the public web.
+        </p>
+      </div>
     </Card>
   );
 }
@@ -983,9 +991,9 @@ function AdminShell({
       <div className="grid gap-6 xl:grid-cols-[280px_minmax(0,1fr)]">
         <div className="space-y-4">
           <AdminSidebar />
-          <Card className="p-5">
+          <Card className="border-indigo-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.94)_0%,rgba(238,242,255,0.92)_100%)] p-5">
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-indigo-600">Signed in</p>
-            <p className="mt-2 font-semibold text-slate-800">{user?.fullName}</p>
+            <p className="mt-2 font-semibold text-slate-900">{user?.fullName}</p>
             <p className="mt-1 text-sm text-slate-600/72">{user?.email}</p>
             <Button
               variant="outline"
@@ -1000,13 +1008,13 @@ function AdminShell({
           </Card>
         </div>
         <div className="space-y-6">
-          <Card className="p-6 sm:p-8">
+          <Card className="overflow-hidden border-indigo-200/80 bg-[radial-gradient(circle_at_top_right,_rgba(99,102,241,0.16),_transparent_28%),linear-gradient(180deg,rgba(255,255,255,0.98)_0%,rgba(238,242,255,0.92)_100%)] p-6 sm:p-8">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.16em] text-indigo-600">
                   Standalone admin dashboard
                 </p>
-                <h1 className="mt-2 font-['Sora'] text-3xl font-bold tracking-tight text-slate-800 sm:text-4xl">
+                <h1 className="mt-2 font-['Sora'] text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
                   {title}
                 </h1>
                 <p className="mt-3 max-w-4xl text-sm leading-7 text-slate-600/78 sm:text-base">
@@ -1033,9 +1041,9 @@ function MetricCard({
   hint: string;
 }) {
   return (
-    <Card className="p-4">
-      <p className="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">{label}</p>
-      <p className="mt-2 font-['Sora'] text-3xl font-bold text-slate-800">{value}</p>
+    <Card className="border-indigo-100/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.95)_0%,rgba(245,247,255,0.92)_100%)] p-4">
+      <p className="text-xs font-bold uppercase tracking-[0.12em] text-indigo-600">{label}</p>
+      <p className="mt-2 font-['Sora'] text-3xl font-bold text-slate-900">{value}</p>
       <p className="mt-2 text-sm text-slate-600/72">{hint}</p>
     </Card>
   );
@@ -1043,7 +1051,14 @@ function MetricCard({
 
 function StatusBanner({ error, hint }: { error: string; hint: string }) {
   return (
-    <Card className={cn("p-4", error ? "border-rose-900/50 bg-rose-950/30" : "bg-white/95")}>
+    <Card
+      className={cn(
+        "p-4",
+        error
+          ? "border-rose-200 bg-rose-50/90"
+          : "border-indigo-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96)_0%,rgba(238,242,255,0.92)_100%)]",
+      )}
+    >
       <div className="flex items-start gap-3">
         <div className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
           {error ? <AlertTriangleIcon className="h-5 w-5" /> : <CheckCircle2Icon className="h-5 w-5" />}
@@ -1059,7 +1074,7 @@ function StatusBanner({ error, hint }: { error: string; hint: string }) {
 
 function EmptyState({ title, copy }: { title: string; copy: string }) {
   return (
-    <Card className="border-dashed p-8 text-center">
+    <Card className="border-dashed border-indigo-200/90 bg-[linear-gradient(180deg,rgba(255,255,255,0.95)_0%,rgba(245,247,255,0.94)_100%)] p-8 text-center">
       <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
         <SearchIcon className="h-5 w-5" />
       </div>
@@ -2397,9 +2412,9 @@ export function AdminLoginPage() {
   return (
     <div className="mx-auto flex min-h-screen max-w-6xl items-center justify-center px-4 py-10 sm:px-6">
       <div className="grid w-full gap-6 lg:grid-cols-[1.05fr,0.95fr]">
-        <Card className="p-8 sm:p-10">
+        <Card className="overflow-hidden border-indigo-200/80 bg-[radial-gradient(circle_at_top,_rgba(99,102,241,0.16),_transparent_34%),linear-gradient(180deg,rgba(255,255,255,0.98)_0%,rgba(238,242,255,0.94)_100%)] p-8 sm:p-10">
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-indigo-600">BEJELI Admin</p>
-          <h1 className="mt-3 font-['Sora'] text-4xl font-bold tracking-tight text-slate-800">
+          <h1 className="mt-3 font-['Sora'] text-4xl font-bold tracking-tight text-slate-900">
             Separate admin web
           </h1>
           <p className="mt-4 max-w-2xl text-sm leading-8 text-slate-600/80 sm:text-base">
@@ -2415,16 +2430,16 @@ export function AdminLoginPage() {
               ["Moderation", "Safety decisions"],
               ["Audit", "Internal accountability"],
             ].map(([title, copy]) => (
-              <div key={title} className="rounded-[1.4rem] border border-slate-200 bg-white p-4">
-                <p className="font-semibold text-slate-800">{title}</p>
+              <div key={title} className="rounded-[1.4rem] border border-indigo-100/90 bg-white/88 p-4 shadow-[0_12px_28px_rgba(79,70,229,0.05)]">
+                <p className="font-semibold text-slate-900">{title}</p>
                 <p className="mt-2 text-sm text-slate-600/72">{copy}</p>
               </div>
             ))}
           </div>
         </Card>
-        <Card className="p-8 sm:p-10">
+        <Card className="border-indigo-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.98)_0%,rgba(245,247,255,0.94)_100%)] p-8 sm:p-10">
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-indigo-600">Admin sign in</p>
-          <h2 className="mt-2 text-2xl font-bold text-slate-800">Use invited admin credentials</h2>
+          <h2 className="mt-2 text-2xl font-bold text-slate-900">Use invited admin credentials</h2>
           <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
             <label className="block">
               <span className="mb-2 block text-sm font-semibold text-slate-600">Email</span>
