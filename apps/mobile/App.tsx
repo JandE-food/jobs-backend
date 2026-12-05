@@ -13,7 +13,6 @@ import {
   Image,
   Linking,
   Modal,
-  NativeModules,
   PanResponder,
   Platform,
   Pressable,
@@ -739,11 +738,17 @@ function buildApiHeaders(token?: string, extraHeaders?: Record<string, string>) 
 async function readMobileJson<T>(response: Response) {
   const text = await response.text();
 
-  if (!text) {
+  if (!text.trim()) {
     return {} as T;
   }
 
-  return JSON.parse(text) as T;
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    throw new Error(
+      response.ok ? "Received an invalid response from the server." : "Server returned an invalid response.",
+    );
+  }
 }
 
 function isRecruiterUserRole(role?: "professional" | "recruiter" | "admin") {
@@ -1171,17 +1176,19 @@ async function fetchSyncedFeedPosts(token: string) {
       Authorization: `Bearer ${token}`,
     },
   });
+  const payload = await readMobileJson<{ posts?: SyncedFeedPost[]; error?: string; message?: string }>(
+    response,
+  );
 
   if (!response.ok) {
-    throw new Error("Unable to load synced posts.");
+    throw new Error(payload.message || payload.error || "Unable to load synced posts.");
   }
 
-  const payload = (await response.json()) as { posts?: SyncedFeedPost[] };
   return payload.posts ?? [];
 }
 
 async function upsertSyncedFeedPost(token: string, post: SyncedFeedPost) {
-  await fetch(`${apiUrl}/feed/posts`, {
+  const response = await fetch(`${apiUrl}/feed/posts`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -1189,15 +1196,25 @@ async function upsertSyncedFeedPost(token: string, post: SyncedFeedPost) {
     },
     body: JSON.stringify({ post }),
   });
+  const payload = await readMobileJson<{ error?: string; message?: string }>(response);
+
+  if (!response.ok) {
+    throw new Error(payload.message || payload.error || "Unable to save your post.");
+  }
 }
 
 async function deleteSyncedFeedPost(token: string, postId: string) {
-  await fetch(`${apiUrl}/feed/posts/${postId}`, {
+  const response = await fetch(`${apiUrl}/feed/posts/${postId}`, {
     method: "DELETE",
     headers: {
       Authorization: `Bearer ${token}`,
     },
   });
+  const payload = await readMobileJson<{ error?: string; message?: string }>(response);
+
+  if (!response.ok) {
+    throw new Error(payload.message || payload.error || "Unable to delete your post.");
+  }
 }
 
 async function openAttachmentInSystemViewer(uri?: string) {
@@ -2382,7 +2399,7 @@ function LoginScreen({
           password,
         }),
       });
-      const payload = (await response.json()) as {
+      const payload = await readMobileJson<{
         token?: string;
         user?: {
           id: number;
@@ -2391,7 +2408,7 @@ function LoginScreen({
           role: "professional" | "recruiter" | "admin";
         };
         message?: string;
-      };
+      }>(response);
 
       if (!response.ok || !payload.token || !payload.user) {
         throw new Error(payload.message ?? "Unable to sign in.");
@@ -2573,7 +2590,7 @@ function SignupScreen({
           role: audience === "company" ? "recruiter" : "professional",
         }),
       });
-      const payload = (await response.json()) as {
+      const payload = await readMobileJson<{
         token?: string;
         user?: {
           id: number;
@@ -2582,7 +2599,7 @@ function SignupScreen({
           role: "professional" | "recruiter" | "admin";
         };
         message?: string;
-      };
+      }>(response);
 
       if (!response.ok || !payload.token || !payload.user) {
         throw new Error(payload.message ?? "Unable to create account.");
@@ -5279,7 +5296,19 @@ function FeedScreen({
           return normalizeFeedItems([...syncedItems, ...preservedItems]);
         });
       })
-      .catch(() => undefined);
+      .catch((caughtError) => {
+        if (!active) {
+          return;
+        }
+
+        setComposerNotice({
+          tone: "error",
+          text:
+            caughtError instanceof Error
+              ? caughtError.message
+              : "Unable to refresh your synced posts.",
+        });
+      });
 
     return () => {
       active = false;
@@ -5474,7 +5503,17 @@ function FeedScreen({
         ),
       );
       if (token && updatedPost) {
-        void upsertSyncedFeedPost(token, mapMobilePostToSyncedPost(updatedPost));
+        void upsertSyncedFeedPost(token, mapMobilePostToSyncedPost(updatedPost)).catch(
+          (caughtError) => {
+            setComposerNotice({
+              tone: "error",
+              text:
+                caughtError instanceof Error
+                  ? caughtError.message
+                  : "Unable to save your updated post.",
+            });
+          },
+        );
       }
       setComposerNotice({
         tone: "success",
@@ -5511,7 +5550,17 @@ function FeedScreen({
 
     setFeedItems((current) => [nextPost, ...current]);
     if (token) {
-      void upsertSyncedFeedPost(token, mapMobilePostToSyncedPost(nextPost));
+      void upsertSyncedFeedPost(token, mapMobilePostToSyncedPost(nextPost)).catch(
+        (caughtError) => {
+          setComposerNotice({
+            tone: "error",
+            text:
+              caughtError instanceof Error
+                ? caughtError.message
+                : "Unable to save your post.",
+          });
+        },
+      );
     }
     setCommentCounts((current) => ({ ...current, [nextId]: 0 }));
     setCommentsByPost((current) => ({ ...current, [nextId]: [] }));
@@ -5632,7 +5681,15 @@ function FeedScreen({
           removePostLocally(postId);
 
           if (token) {
-            void deleteSyncedFeedPost(token, postId);
+            void deleteSyncedFeedPost(token, postId).catch((caughtError) => {
+              setComposerNotice({
+                tone: "error",
+                text:
+                  caughtError instanceof Error
+                    ? caughtError.message
+                    : "Unable to delete your post.",
+              });
+            });
           }
         },
       },

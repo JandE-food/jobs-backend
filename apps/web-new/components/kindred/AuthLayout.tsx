@@ -1,11 +1,16 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { usePathname } from "next/navigation";
 
 import { BriefcaseBusinessIcon, ShieldCheckIcon } from "./icons";
 import { TransitionLink } from "./TransitionLink";
+
+const authHeroLines = [
+  { text: "One design system", characters: 17 },
+  { text: "for talent and recruiters.", characters: 26 },
+] as const;
 
 export function AuthLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -44,7 +49,20 @@ export function AuthLayout({ children }: { children: ReactNode }) {
                     Social hiring ecosystem
                   </p>
                   <h1 className="auth-hero-typewriter mt-3 max-w-none font-display text-5xl font-bold tracking-tight text-slate-950">
-                    One design system for talent and recruiters.
+                    {authHeroLines.map((line, index) => (
+                      <span
+                        key={line.text}
+                        className="auth-hero-type-line"
+                        style={
+                          {
+                            "--typewriter-characters": line.characters,
+                            "--typewriter-line-index": index,
+                          } as CSSProperties
+                        }
+                      >
+                        {line.text}
+                      </span>
+                    ))}
                   </h1>
                 </div>
               </div>

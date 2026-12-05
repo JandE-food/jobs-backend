@@ -1101,14 +1101,27 @@ a {
 }
 
 .auth-hero-typewriter {
-  position: relative;
-  display: inline-block;
-  overflow: hidden;
-  clip-path: inset(0 100% 0 0);
-  animation: auth-typewriter-reveal 1.8s steps(28, end) 120ms forwards;
+  display: grid;
+  gap: 0.08em;
 }
 
-.auth-hero-typewriter::after {
+.auth-hero-type-line {
+  --typewriter-characters: 24;
+  --typewriter-line-index: 0;
+  --typewriter-duration: calc(var(--typewriter-characters) * 55ms);
+  --typewriter-delay: calc(var(--typewriter-line-index) * 1s + 120ms);
+  position: relative;
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(0 100% 0 0);
+  animation:
+    auth-typewriter-reveal var(--typewriter-duration) steps(var(--typewriter-characters), end) var(--typewriter-delay) forwards;
+}
+
+.auth-hero-type-line::after {
   content: "";
   position: absolute;
   top: 0.08em;
@@ -1118,8 +1131,8 @@ a {
   background: currentColor;
   opacity: 0;
   animation:
-    auth-typewriter-caret 1.8s steps(28, end) 120ms forwards,
-    auth-typewriter-caret-blink 900ms steps(1, end) 120ms 3;
+    auth-typewriter-caret var(--typewriter-duration) steps(var(--typewriter-characters), end) var(--typewriter-delay) forwards,
+    auth-typewriter-caret-blink 900ms steps(1, end) var(--typewriter-delay) 3;
 }
 
 .creator-profile-enter {
