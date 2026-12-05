@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo, useRef, useState, type ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 
-import { apiUrl } from "../../api";
+import { apiUrl, readJsonResponse } from "../../api";
 import { useKindredAuth } from "../app/kindred-provider";
 import {
   ImageIcon,
@@ -91,7 +91,13 @@ async function upsertSyncedFeedPost(token: string, post: SyncedFeedPost) {
   });
 
   if (!response.ok) {
-    throw new Error("Unable to publish your post right now.");
+    const payload = await readJsonResponse<{ message?: string }>(response);
+    throw new Error(
+      payload.message ??
+        (response.status === 413
+          ? "Your photo is too large to post right now. Try a smaller image."
+          : "Unable to publish your post right now."),
+    );
   }
 }
 

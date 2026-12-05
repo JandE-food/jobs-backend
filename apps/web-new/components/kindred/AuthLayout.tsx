@@ -8,8 +8,8 @@ import { BriefcaseBusinessIcon, ShieldCheckIcon } from "./icons";
 import { TransitionLink } from "./TransitionLink";
 
 const authHeroLines = [
-  { text: "One design system", characters: 17 },
-  { text: "for talent and recruiters.", characters: 26 },
+  { text: "Show up beautifully.", characters: 20 },
+  { text: "Get discovered faster.", characters: 22 },
 ] as const;
 
 export function AuthLayout({ children }: { children: ReactNode }) {
@@ -46,7 +46,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
               <div className="flex items-start gap-4">
                 <div className="w-full">
                   <p className="text-xs font-bold uppercase tracking-[0.18em] text-indigo-700">
-                    Social hiring ecosystem
+                    Premium career network
                   </p>
                   <h1 className="auth-hero-typewriter mt-3 max-w-none font-display text-5xl font-bold tracking-tight text-slate-950">
                     {authHeroLines.map((line, index) => (
@@ -74,7 +74,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
                   </p>
                   <p className="mt-3 text-2xl font-bold">CareerShorts</p>
                   <p className="mt-2 text-sm leading-7 text-white/75">
-                    Build creator proof, discover opportunities, and keep your professional signal sharp.
+                    Turn your profile into polished social proof, surface real opportunities, and keep your momentum visible.
                   </p>
                 </div>
                 <div className="rounded-[1.6rem] border border-slate-200 bg-slate-50 p-5">
@@ -83,16 +83,16 @@ export function AuthLayout({ children }: { children: ReactNode }) {
                   </p>
                   <p className="mt-3 text-2xl font-bold text-slate-950">TalentShorts</p>
                   <p className="mt-2 text-sm leading-7 text-slate-600">
-                    Review reels, move profiles into shortlists, and operate company workflows from one workspace.
+                    Scout standout people through short-form profiles, build instant shortlists, and move hiring faster.
                   </p>
                 </div>
               </div>
 
               <div className="mt-6 grid gap-4 md:grid-cols-3">
                 {[
-                  "Same server as mobile and web",
-                  "Role-aware login and signup",
-                  "Shared data across talent and recruiter flows",
+                  "Same identity across mobile and web",
+                  "Role-aware access with one polished profile",
+                  "Shared data across talent and recruiter journeys",
                 ].map((item) => (
                   <div key={item} className="rounded-[1.4rem] border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-700">
                     {item}

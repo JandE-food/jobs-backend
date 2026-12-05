@@ -19,7 +19,7 @@ import { apiUrl, authedFetch, readJsonResponse } from "../api";
 import { useKindredAuth } from "./app/kindred-provider";
 import { jobs } from "./mock";
 import { me } from "./mock";
-import { Avatar } from "./primitives";
+import { Avatar, cn } from "./primitives";
 import { TransitionLink } from "./TransitionLink";
 
 type SearchSuggestion = {
@@ -55,11 +55,13 @@ export function TopBar() {
   const router = useRouter();
   const { user } = useKindredAuth();
   const recruiterMode = user?.role === "recruiter" || user?.role === "admin";
+  const feedRoute = pathname === "/" || pathname === "/recruiter";
   const homeHref = recruiterMode ? "/recruiter" : "/";
   const postHref = !user ? "/login" : recruiterMode ? "/recruiter/post" : "/post";
   const profileHref = user ? "/profile" : "/profile";
   const searchShellRef = useRef<HTMLDivElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const [showFeedWordmark, setShowFeedWordmark] = useState(true);
   const shouldFocusSearch =
     searchParams.get("focus") === "search" &&
     (pathname === "/jobs" || pathname === "/recruiter/candidates");
@@ -149,6 +151,24 @@ export function TopBar() {
       document.removeEventListener("mousedown", handlePointerDown);
     };
   }, []);
+
+  useEffect(() => {
+    if (!feedRoute) {
+      setShowFeedWordmark(true);
+      return;
+    }
+
+    function syncFeedWordmark() {
+      setShowFeedWordmark(window.scrollY <= 24);
+    }
+
+    syncFeedWordmark();
+    window.addEventListener("scroll", syncFeedWordmark, { passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", syncFeedWordmark);
+    };
+  }, [feedRoute]);
 
   const suggestions = useMemo(() => {
     const normalized = query.trim().toLowerCase();
@@ -286,7 +306,33 @@ export function TopBar() {
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600">
             <BriefcaseBusinessIcon className="h-4 w-4 text-white" strokeWidth={2.4} />
           </span>
-          <span className="hidden text-lg font-extrabold tracking-tight text-ink sm:inline">BEJELI</span>
+          <span
+            className={cn(
+              "hidden origin-left transition-all duration-300 ease-out sm:inline",
+              feedRoute
+                ? showFeedWordmark
+                  ? "max-w-[9rem] translate-x-0 opacity-100"
+                  : "max-w-0 -translate-x-2 opacity-0"
+                : "max-w-[9rem] translate-x-0 opacity-100",
+            )}
+            style={
+              feedRoute
+                ? {
+                    fontFamily:
+                      '"Segoe Script", "Snell Roundhand", "Brush Script MT", "Lucida Handwriting", cursive',
+                  }
+                : undefined
+            }
+          >
+            <span
+              className={cn(
+                "block whitespace-nowrap pr-1 text-[1.45rem] font-semibold tracking-[0.01em] text-ink",
+                feedRoute ? "italic" : "text-lg font-extrabold tracking-tight",
+              )}
+            >
+              BEJELI
+            </span>
+          </span>
         </Link>
 
         <form

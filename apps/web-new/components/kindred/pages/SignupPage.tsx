@@ -92,6 +92,7 @@ export function SignupPage() {
     email: user?.email ?? "",
     dateOfBirth: "",
     password: "",
+    confirmPassword: "",
     role: initialRole,
     agreed: false,
     switchPin: "",
@@ -124,6 +125,11 @@ export function SignupPage() {
 
     if (!enableExistingAccount && form.password.length < 8) {
       setError("Add your name, a valid email, and a password with at least 8 characters.");
+      return;
+    }
+
+    if (!enableExistingAccount && form.password !== form.confirmPassword) {
+      setError("Your password confirmation does not match.");
       return;
     }
 
@@ -169,7 +175,6 @@ export function SignupPage() {
                 email: form.email.trim(),
                 dateOfBirth: form.dateOfBirth,
                 password: form.password,
-                role: form.role,
               }),
         }),
       });
@@ -219,25 +224,29 @@ export function SignupPage() {
     <AuthLayout>
       <Card className="w-full max-w-xl p-5 shadow-[0_18px_45px_rgba(15,23,42,0.06)] sm:p-7">
         <p className="text-xs font-bold uppercase tracking-[0.12em] text-indigo-700">
-          {enableExistingAccount ? "Add another account view" : "Build your professional signal"}
+          {enableExistingAccount ? "Add another account view" : "Launch your BEJELI profile"}
         </p>
         <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-slate-950">
-          {enableExistingAccount ? `Create your ${roleLabel} view` : "Create your account"}
+          {enableExistingAccount ? `Create your ${roleLabel} view` : "Create a profile that gets noticed"}
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-slate-600">
           {enableExistingAccount
-            ? "Use the same email and core identity, then optionally add a switch PIN for moving between talent and recruiter views."
-            : "Join the same connected ecosystem used by the mobile app, with separate flows for talent and recruiters."}
+            ? "Keep one polished identity across both sides of the platform, then add a switch PIN if you want extra control."
+            : "Start with your talent profile, shape how you appear on the platform, and unlock recruiter mode later if you need both sides."}
         </p>
 
         <ul className="mt-5 space-y-2 rounded-xl bg-slate-50 p-3 text-sm text-slate-700">
           <li className="flex gap-2">
             <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
-            No recruiter spam
+            A cleaner, curated discovery experience
           </li>
           <li className="flex gap-2">
             <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
-            AI-powered profile matching
+            Social-style profile matching powered by BEJELI signals
+          </li>
+          <li className="flex gap-2">
+            <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+            Start as talent first and unlock recruiter mode later when your workflow grows
           </li>
         </ul>
 
@@ -251,33 +260,42 @@ export function SignupPage() {
             </p>
           ) : null}
 
-          <div>
-            <p className="mb-1.5 block text-sm font-bold text-slate-800">Account type</p>
-            <div className="grid gap-2 sm:grid-cols-2">
-              <button
-                type="button"
-                className={`min-h-12 rounded-xl border px-4 text-left text-sm font-semibold ${
-                  form.role === "professional"
-                    ? "border-indigo-600 bg-indigo-50 text-indigo-900"
-                    : "border-slate-300 bg-white text-slate-700"
-                }`}
-                onClick={() => setForm({ ...form, role: "professional" })}
-              >
-                Talent/Professional
-              </button>
-              <button
-                type="button"
-                className={`min-h-12 rounded-xl border px-4 text-left text-sm font-semibold ${
-                  form.role === "recruiter"
-                    ? "border-indigo-600 bg-indigo-50 text-indigo-900"
-                    : "border-slate-300 bg-white text-slate-700"
-                }`}
-                onClick={() => setForm({ ...form, role: "recruiter" })}
-              >
-                Recruiter/Enterprise
-              </button>
+          {enableExistingAccount ? (
+            <div>
+              <p className="mb-1.5 block text-sm font-bold text-slate-800">Account view</p>
+              <div className="grid gap-2 sm:grid-cols-2">
+                <button
+                  type="button"
+                  className={`min-h-12 rounded-xl border px-4 text-left text-sm font-semibold ${
+                    form.role === "professional"
+                      ? "border-indigo-600 bg-indigo-50 text-indigo-900"
+                      : "border-slate-300 bg-white text-slate-700"
+                  }`}
+                  onClick={() => setForm({ ...form, role: "professional" })}
+                >
+                  Talent/Professional
+                </button>
+                <button
+                  type="button"
+                  className={`min-h-12 rounded-xl border px-4 text-left text-sm font-semibold ${
+                    form.role === "recruiter"
+                      ? "border-indigo-600 bg-indigo-50 text-indigo-900"
+                      : "border-slate-300 bg-white text-slate-700"
+                  }`}
+                  onClick={() => setForm({ ...form, role: "recruiter" })}
+                >
+                  Recruiter/Enterprise
+                </button>
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="rounded-2xl border border-indigo-100 bg-indigo-50/70 p-4 text-sm text-slate-700">
+              <p className="font-bold text-slate-900">Your first profile starts in talent mode.</p>
+              <p className="mt-1 leading-relaxed text-slate-600">
+                Once you are in, you can unlock the recruiter/company side from your profile without creating a second login.
+              </p>
+            </div>
+          )}
 
           <div>
             <label htmlFor="signup-name" className="mb-1.5 block text-sm font-bold text-slate-800">
@@ -431,6 +449,29 @@ export function SignupPage() {
                   At least 8 characters.
                 </p>
               </div>
+              <div>
+                <label
+                  htmlFor="signup-password-confirm"
+                  className="mb-1.5 block text-sm font-bold text-slate-800"
+                >
+                  Confirm password
+                </label>
+                <div className="relative">
+                  <LockKeyholeIcon
+                    className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="signup-password-confirm"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="new-password"
+                    value={form.confirmPassword}
+                    onChange={(event) => setForm({ ...form, confirmPassword: event.target.value })}
+                    className="min-h-12 w-full rounded-xl border border-slate-300 bg-white py-3 pl-10 pr-12 text-base text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                    required
+                  />
+                </div>
+              </div>
             </>
           )}
 
@@ -467,12 +508,12 @@ export function SignupPage() {
         </form>
 
         <p className="mt-6 text-center text-sm text-slate-600">
-          Already have an account?{" "}
+          Already building on BEJELI?{" "}
           <TransitionLink
             href="/login"
             className="font-bold text-indigo-800 underline decoration-indigo-300 underline-offset-4 hover:text-indigo-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
           >
-            Sign in
+            Sign back in
           </TransitionLink>
         </p>
       </Card>

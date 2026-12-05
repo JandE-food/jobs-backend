@@ -88,10 +88,10 @@ export function LoginPage() {
           Welcome back
         </p>
         <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-slate-950">
-          Sign in to BEJELI
+          Step back into your BEJELI world
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-slate-600">
-          Continue with the same talent and recruiter network used by the mobile app and the shared BEJELI server.
+          Pick up your feed, profile momentum, and recruiter connections right where you left them.
         </p>
         <form className="mt-6 space-y-4" onSubmit={handleSubmit} noValidate>
           {error ? (
@@ -134,7 +134,7 @@ export function LoginPage() {
                 type="button"
                 disabled={busy}
                 className="min-h-11 rounded-lg px-1 text-sm font-bold text-indigo-800 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-                onClick={() => setError("Password reset is unavailable in this prototype.")}
+                onClick={() => setError("Password reset is not live yet. Use the password you created for your BEJELI profile.")}
               >
                 Forgot password?
               </button>
@@ -183,16 +183,16 @@ export function LoginPage() {
           className="w-full"
           disabled
         >
-          Google sign-in coming soon
+          Google sign-in drops soon
         </Button>
 
         <p className="mt-6 text-center text-sm text-slate-600">
-          New to BEJELI?{" "}
+          New here?{" "}
           <TransitionLink
             href="/signup"
             className="font-bold text-indigo-800 underline decoration-indigo-300 underline-offset-4 hover:text-indigo-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
           >
-            Create an account
+            Create your profile
           </TransitionLink>
         </p>
       </Card>

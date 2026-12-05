@@ -13,6 +13,9 @@ import { registerWebhookRoutes } from "./routes/webhooks.js";
 
 export function buildApp(options?: { initializeDb?: boolean }) {
   const app = Fastify({
+    // Feed posts currently send inline base64 media from the web composer.
+    // Raise the body limit so standard photo posts are accepted reliably.
+    bodyLimit: 12 * 1024 * 1024,
     logger: true,
   });
   const shouldInitializeDb = options?.initializeDb ?? true;
