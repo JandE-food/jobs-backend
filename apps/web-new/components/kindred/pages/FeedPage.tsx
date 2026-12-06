@@ -441,7 +441,44 @@ function PostCard({
   const [commentsOpen, setCommentsOpen] = useState(false);
   const [commentText, setCommentText] = useState("");
   const [commentStatus, setCommentStatus] = useState("");
+  const [activeMediaIndex, setActiveMediaIndex] = useState(0);
+  const mediaScrollerRef = useRef<HTMLDivElement | null>(null);
   const comments = item.commentItems ?? [];
+  const primaryMedia = item.media?.[0] ?? null;
+  const hasCarousel = (item.media?.length ?? 0) > 1;
+
+  useEffect(() => {
+    setActiveMediaIndex(0);
+  }, [item.id]);
+
+  function scrollToMedia(index: number) {
+    const container = mediaScrollerRef.current;
+
+    if (!container) {
+      return;
+    }
+
+    const nextIndex = Math.max(0, Math.min(index, (item.media?.length ?? 1) - 1));
+    const slideWidth = container.clientWidth || 1;
+
+    container.scrollTo({
+      left: slideWidth * nextIndex,
+      behavior: "smooth",
+    });
+    setActiveMediaIndex(nextIndex);
+  }
+
+  function handleMediaScroll() {
+    const container = mediaScrollerRef.current;
+
+    if (!container) {
+      return;
+    }
+
+    const slideWidth = container.clientWidth || 1;
+    const nextIndex = Math.round(container.scrollLeft / slideWidth);
+    setActiveMediaIndex(nextIndex);
+  }
 
   function handleAddComment() {
     const normalized = commentText.trim();
@@ -494,35 +531,88 @@ function PostCard({
           </div>
         </div>
         {item.media?.length ? (
-          <div
-            className={cn(
-              "grid gap-1.5 border-y border-slate-100 bg-slate-100/70 p-1.5",
-              item.media.length > 1 && "sm:grid-cols-2",
-            )}
-          >
-            {item.media.map((media) =>
-              media.type === "image" ? (
+          <div className="border-y border-slate-100 bg-slate-100/70 p-1.5">
+            {hasCarousel ? (
+              <div className="space-y-3">
                 <div
-                  key={media.src}
-                  className="relative h-[20rem] w-full overflow-hidden rounded-[1.5rem] bg-slate-200 sm:h-[32rem]"
+                  ref={mediaScrollerRef}
+                  onScroll={handleMediaScroll}
+                  className="flex snap-x snap-mandatory overflow-x-auto scroll-smooth rounded-[1.5rem] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
                 >
-                  <Image
-                    src={media.src}
-                    alt={media.alt}
-                    fill
-                    unoptimized
-                    sizes="(max-width: 640px) 100vw, 50vw"
-                    className="object-cover"
-                  />
+                  {item.media.map((media, index) => (
+                    <div key={`${media.src}-${index}`} className="w-full shrink-0 snap-center">
+                      {media.type === "image" ? (
+                        <div className="relative h-[20rem] w-full overflow-hidden bg-slate-200 sm:h-[32rem]">
+                          <Image
+                            src={media.src}
+                            alt={media.alt}
+                            fill
+                            unoptimized
+                            sizes="100vw"
+                            className="object-cover"
+                          />
+                        </div>
+                      ) : (
+                        <video
+                          src={media.src}
+                          controls
+                          className="max-h-[32rem] w-full bg-slate-950 object-cover"
+                        />
+                      )}
+                    </div>
+                  ))}
                 </div>
-              ) : (
-                <video
-                  key={media.src}
-                  src={media.src}
-                  controls
-                  className="max-h-[32rem] w-full rounded-[1.5rem] bg-slate-950 object-cover"
+                <div className="flex items-center justify-between gap-3 px-2">
+                  <button
+                    type="button"
+                    onClick={() => scrollToMedia(activeMediaIndex - 1)}
+                    disabled={activeMediaIndex === 0}
+                    className="inline-flex min-h-11 items-center justify-center rounded-full border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Previous
+                  </button>
+                  <div className="flex items-center gap-2">
+                    {item.media.map((media, index) => (
+                      <button
+                        key={`${media.src}-dot-${index}`}
+                        type="button"
+                        onClick={() => scrollToMedia(index)}
+                        className={cn(
+                          "h-2.5 rounded-full transition-all",
+                          index === activeMediaIndex ? "w-7 bg-indigo-600" : "w-2.5 bg-slate-300",
+                        )}
+                        aria-label={`Open media ${index + 1}`}
+                        aria-pressed={index === activeMediaIndex}
+                      />
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => scrollToMedia(activeMediaIndex + 1)}
+                    disabled={activeMediaIndex >= item.media.length - 1}
+                    className="inline-flex min-h-11 items-center justify-center rounded-full border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            ) : primaryMedia?.type === "image" ? (
+              <div className="relative h-[20rem] w-full overflow-hidden rounded-[1.5rem] bg-slate-200 sm:h-[32rem]">
+                <Image
+                  src={primaryMedia.src}
+                  alt={primaryMedia.alt}
+                  fill
+                  unoptimized
+                  sizes="100vw"
+                  className="object-cover"
                 />
-              ),
+              </div>
+            ) : (
+              <video
+                src={primaryMedia?.src}
+                controls
+                className="max-h-[32rem] w-full rounded-[1.5rem] bg-slate-950 object-cover"
+              />
             )}
           </div>
         ) : null}
@@ -966,10 +1056,7 @@ export function FeedPage() {
       ),
     [rankedFeedItems],
   );
-  const streamItems = useMemo(
-    () => rankedFeedItems.filter((item) => item.kind !== "post" || !item.media?.length),
-    [rankedFeedItems],
-  );
+  const streamItems = useMemo(() => rankedFeedItems, [rankedFeedItems]);
   const shortsItems = useMemo(() => {
     const base = mediaPosts;
 

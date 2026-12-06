@@ -321,9 +321,7 @@ function computeTalentDiscovery(item: FeedItem, settings: TalentDiscoverySetting
         ? parseCompensationRange(item.body)
         : null;
   if (compensation) {
-    const insideBand =
-      compensation.max >= settings.salaryMin &&
-      compensation.min <= Math.max(settings.salaryMin, settings.salaryMax);
+    const insideBand = compensation.max >= settings.salaryMin;
     if (insideBand) {
       score += 7;
       reasons.push("Compensation sits inside your preferred band.");

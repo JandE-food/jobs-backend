@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 
-import { apiUrl, readJsonResponse } from "../../api";
+import { apiUrl, authedFetch, readJsonResponse } from "../../api";
 import { useKindredAuth } from "../app/kindred-provider";
 import {
   ImageIcon,
@@ -50,6 +50,12 @@ type SyncedFeedPost = {
     alt?: string;
     fileName?: string;
   }>;
+};
+
+type BillingSummary = {
+  entitlements?: {
+    active?: boolean;
+  };
 };
 
 function buildCurrentAuthor(profile: ProfileWorkspace) {
@@ -130,6 +136,41 @@ export function TalentPostComposerPage() {
   const [channel, setChannel] = useState<FeedMode>("Work");
   const [statusMessage, setStatusMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [billingSummary, setBillingSummary] = useState<BillingSummary | null>(null);
+
+  useEffect(() => {
+    if (!user || !token) {
+      setBillingSummary(null);
+      return;
+    }
+
+    let active = true;
+
+    authedFetch(`${apiUrl}/billing/subscription`)
+      .then(async (response) => {
+        const payload = await readJsonResponse<BillingSummary & { error?: string }>(response);
+
+        if (!response.ok || !active) {
+          return;
+        }
+
+        setBillingSummary(payload);
+      })
+      .catch(() => undefined);
+
+    return () => {
+      active = false;
+    };
+  }, [token, user?.id]);
+
+  function handleVideoPickerClick() {
+    if (billingSummary && !billingSummary.entitlements?.active) {
+      setStatusMessage("Video uploads are for subscribed users only.");
+      return;
+    }
+
+    videoInputRef.current?.click();
+  }
 
   async function handleMediaUpload(
     event: ChangeEvent<HTMLInputElement>,
@@ -298,7 +339,7 @@ export function TalentPostComposerPage() {
             </button>
             <button
               type="button"
-              onClick={() => videoInputRef.current?.click()}
+              onClick={handleVideoPickerClick}
               className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50"
             >
               <VideoIcon className="h-4 w-4 text-indigo-700" aria-hidden="true" />

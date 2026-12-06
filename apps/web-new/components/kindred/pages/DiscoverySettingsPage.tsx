@@ -525,54 +525,37 @@ function SliderField({
   );
 }
 
-function CurrencyRangeField({
+function CurrencyMinimumField({
   label,
   fieldName,
   helper,
-  minValue,
-  maxValue,
-  onMinChange,
-  onMaxChange,
+  value,
+  onChange,
 }: {
   label: string;
   fieldName: string;
   helper: string;
-  minValue: number;
-  maxValue: number;
-  onMinChange: (next: number) => void;
-  onMaxChange: (next: number) => void;
+  value: number;
+  onChange: (next: number) => void;
 }) {
   return (
     <FieldCard
       label={label}
       fieldName={fieldName}
       helper={helper}
-      value={<span className="text-sm font-semibold text-slate-700">{`₦${minValue.toLocaleString()} - ₦${maxValue.toLocaleString()}`}</span>}
+      value={<span className="text-sm font-semibold text-slate-700">{`From ₦${value.toLocaleString()}`}</span>}
     >
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className="rounded-[1.25rem] border border-slate-200 bg-slate-50/90 px-4 py-3">
-          <span className="text-xs font-bold uppercase tracking-[0.12em] text-slate-400">Minimum</span>
-          <input
-            type="number"
-            min={0}
-            step={5000}
-            value={minValue}
-            onChange={(event) => onMinChange(Number(event.target.value) || 0)}
-            className="mt-2 w-full bg-transparent text-sm font-semibold text-slate-900 outline-none"
-          />
-        </label>
-        <label className="rounded-[1.25rem] border border-slate-200 bg-slate-50/90 px-4 py-3">
-          <span className="text-xs font-bold uppercase tracking-[0.12em] text-slate-400">Maximum</span>
-          <input
-            type="number"
-            min={0}
-            step={5000}
-            value={maxValue}
-            onChange={(event) => onMaxChange(Number(event.target.value) || 0)}
-            className="mt-2 w-full bg-transparent text-sm font-semibold text-slate-900 outline-none"
-          />
-        </label>
-      </div>
+      <label className="block rounded-[1.25rem] border border-slate-200 bg-slate-50/90 px-4 py-3">
+        <span className="text-xs font-bold uppercase tracking-[0.12em] text-slate-400">Minimum</span>
+        <input
+          type="number"
+          min={0}
+          step={5000}
+          value={value}
+          onChange={(event) => onChange(Number(event.target.value) || 0)}
+          className="mt-2 w-full bg-transparent text-sm font-semibold text-slate-900 outline-none"
+        />
+      </label>
     </FieldCard>
   );
 }
@@ -837,32 +820,15 @@ function TalentDiscoverySettingsForm() {
           placeholder="Enter city, state, or country"
           icon={<MapPinIcon className="h-4 w-4 text-slate-400" aria-hidden="true" />}
         />
-        <SliderField
-          label="Maximum Distance"
-          fieldName="maxDistanceKm"
-          helper="How far discovery can stretch from your chosen location."
-          value={settings.maxDistanceKm}
-          min={5}
-          max={500}
-          step={5}
-          suffix=" km"
-          onChange={(next) => updateSettings({ maxDistanceKm: next })}
-        />
-        <CurrencyRangeField
+        <CurrencyMinimumField
           label="Pay Range"
-          fieldName="salaryMin / salaryMax"
-          helper="Your preferred compensation window."
-          minValue={settings.salaryMin}
-          maxValue={Math.max(settings.salaryMin, settings.salaryMax)}
-          onMinChange={(next) =>
+          fieldName="salaryMin"
+          helper="Lowest compensation you want discovery to consider."
+          value={settings.salaryMin}
+          onChange={(next) =>
             updateSettings({
               salaryMin: next,
               salaryMax: Math.max(next, settings.salaryMax),
-            })
-          }
-          onMaxChange={(next) =>
-            updateSettings({
-              salaryMax: Math.max(settings.salaryMin, next),
             })
           }
         />
@@ -1194,32 +1160,15 @@ function RecruiterDiscoverySettingsForm() {
           placeholder="Enter city, state, or country"
           icon={<MapPinIcon className="h-4 w-4 text-slate-400" aria-hidden="true" />}
         />
-        <SliderField
-          label="Maximum Distance"
-          fieldName="maxDistanceKm"
-          helper="How far discovery can stretch."
-          value={settings.maxDistanceKm}
-          min={5}
-          max={500}
-          step={5}
-          suffix=" km"
-          onChange={(next) => updateSettings({ maxDistanceKm: next })}
-        />
-        <CurrencyRangeField
+        <CurrencyMinimumField
           label="Compensation Expectation"
-          fieldName="compensationMin / compensationMax"
-          helper="Candidate compensation range you are targeting."
-          minValue={settings.compensationMin}
-          maxValue={Math.max(settings.compensationMin, settings.compensationMax)}
-          onMinChange={(next) =>
+          fieldName="compensationMin"
+          helper="Lowest compensation level you want candidate discovery to target."
+          value={settings.compensationMin}
+          onChange={(next) =>
             updateSettings({
               compensationMin: next,
               compensationMax: Math.max(next, settings.compensationMax),
-            })
-          }
-          onMaxChange={(next) =>
-            updateSettings({
-              compensationMax: Math.max(settings.compensationMin, next),
             })
           }
         />
