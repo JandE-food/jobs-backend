@@ -13,7 +13,7 @@ import {
   VideoIcon,
 } from "../icons";
 import { me } from "../mock";
-import { Avatar, Badge, Button, Card, cn } from "../primitives";
+import { Avatar, Badge, Button, Card } from "../primitives";
 import {
   getStoredProfileWorkspace,
   getStoredResumeWorkspace,
@@ -58,6 +58,11 @@ type BillingSummary = {
   };
 };
 
+type SubscriptionPrompt = {
+  title: string;
+  copy: string;
+};
+
 function buildCurrentAuthor(profile: ProfileWorkspace) {
   return {
     ...me,
@@ -69,21 +74,55 @@ function buildCurrentAuthor(profile: ProfileWorkspace) {
   };
 }
 
-function buildAiDraft(channel: FeedMode, profile: ProfileWorkspace, resume: ResumeWorkspace) {
-  const firstSkill = resume.skills[0] ?? "product work";
+function buildAiDraft(resume: ResumeWorkspace) {
   const preferredRole = resume.preferredRoles[0] ?? "new opportunities";
-
-  if (channel === "Showcase") {
-    return `Showcase clip: sharing a recent workflow from my ${firstSkill.toLowerCase()} practice. Open to conversations around ${preferredRole.toLowerCase()} roles and thoughtful product teams.`;
-  }
-
-  if (channel === "Local") {
-    return `Available locally in ${profile.location} for short-form portfolio reviews, design critiques, and fast-moving product work this week.`;
-  }
-
   return `Professional update: I am currently focused on ${resume.skills
     .slice(0, 3)
     .join(", ")} and open to ${preferredRole.toLowerCase()} conversations. ${resume.availabilityNote}`;
+}
+
+function SubscriptionPromptModal({
+  prompt,
+  onClose,
+}: {
+  prompt: SubscriptionPrompt;
+  onClose: () => void;
+}) {
+  return (
+    <div
+      className="fixed inset-0 z-50 grid place-items-center bg-slate-950/45 px-4 backdrop-blur-[2px]"
+      onClick={onClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={prompt.title}
+        className="w-full max-w-sm rounded-[1.6rem] bg-white p-5 shadow-[0_24px_60px_rgba(15,23,42,0.22)]"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-indigo-700">
+          Subscription required
+        </p>
+        <h2 className="mt-2 text-xl font-bold text-slate-950">{prompt.title}</h2>
+        <p className="mt-3 text-sm leading-6 text-slate-600">{prompt.copy}</p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <Link
+            href="/pricing"
+            className="inline-flex min-h-11 items-center justify-center rounded-full bg-slate-950 px-5 text-sm font-bold text-white"
+          >
+            View plans
+          </Link>
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex min-h-11 items-center justify-center rounded-full bg-slate-100 px-5 text-sm font-bold text-slate-700"
+          >
+            Maybe later
+          </button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 async function upsertSyncedFeedPost(token: string, post: SyncedFeedPost) {
@@ -133,10 +172,11 @@ export function TalentPostComposerPage() {
   const author = useMemo(() => buildCurrentAuthor(profile), [profile]);
   const [body, setBody] = useState("");
   const [media, setMedia] = useState<ComposerMedia[]>([]);
-  const [channel, setChannel] = useState<FeedMode>("Work");
   const [statusMessage, setStatusMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [billingSummary, setBillingSummary] = useState<BillingSummary | null>(null);
+  const [subscriptionPrompt, setSubscriptionPrompt] = useState<SubscriptionPrompt | null>(null);
+  const channel: FeedMode = "Work";
 
   useEffect(() => {
     if (!user || !token) {
@@ -163,13 +203,30 @@ export function TalentPostComposerPage() {
     };
   }, [token, user?.id]);
 
+  function openSubscriptionPrompt(featureLabel: string) {
+    setSubscriptionPrompt({
+      title: `Subscribe to use ${featureLabel}`,
+      copy: `${featureLabel} is available to subscribed users only. Choose a BEJELI plan to unlock this feature on your post page.`,
+    });
+  }
+
   function handleVideoPickerClick() {
     if (billingSummary && !billingSummary.entitlements?.active) {
-      setStatusMessage("Video uploads are for subscribed users only.");
+      openSubscriptionPrompt("video uploads");
       return;
     }
 
     videoInputRef.current?.click();
+  }
+
+  function handleAiDraftClick() {
+    if (billingSummary && !billingSummary.entitlements?.active) {
+      openSubscriptionPrompt("AI draft");
+      return;
+    }
+
+    setBody(buildAiDraft(resume));
+    setStatusMessage("AI draft prepared for your feed post.");
   }
 
   async function handleMediaUpload(
@@ -314,21 +371,6 @@ export function TalentPostComposerPage() {
           </div>
 
           <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
-            {(["Work", "Showcase", "Local"] as FeedMode[]).map((value) => (
-              <button
-                key={value}
-                type="button"
-                onClick={() => setChannel(value)}
-                className={cn(
-                  "inline-flex min-h-11 items-center justify-center rounded-xl border px-4 text-sm font-semibold transition-colors",
-                  channel === value
-                    ? "border-indigo-200 bg-indigo-50 text-indigo-800"
-                    : "border-slate-200 text-slate-700 hover:bg-slate-50",
-                )}
-              >
-                {value}
-              </button>
-            ))}
             <button
               type="button"
               onClick={() => imageInputRef.current?.click()}
@@ -347,10 +389,7 @@ export function TalentPostComposerPage() {
             </button>
             <button
               type="button"
-              onClick={() => {
-                setBody(buildAiDraft(channel, profile, resume));
-                setStatusMessage(`AI draft prepared for the ${channel.toLowerCase()} channel.`);
-              }}
+              onClick={handleAiDraftClick}
               className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 text-sm font-semibold text-indigo-800 hover:bg-indigo-50"
             >
               <SparklesIcon className="h-4 w-4" aria-hidden="true" />
@@ -455,6 +494,9 @@ export function TalentPostComposerPage() {
           </div>
         </Card>
       </section>
+      {subscriptionPrompt ? (
+        <SubscriptionPromptModal prompt={subscriptionPrompt} onClose={() => setSubscriptionPrompt(null)} />
+      ) : null}
     </div>
   );
 }
