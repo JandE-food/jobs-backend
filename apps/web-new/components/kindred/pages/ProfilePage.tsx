@@ -22,7 +22,6 @@ import { AVATARS, me, skillSuggestions, type PortfolioClip } from "../mock";
 import { Avatar, Badge, Button, Card } from "../primitives";
 import { navigateWithTransition } from "../TransitionLink";
 import {
-  availabilityDays,
   availabilitySlots,
   getStoredProfileWorkspace,
   getStoredPersonaMode,
@@ -39,6 +38,38 @@ type AvailabilityCell = {
   slot: (typeof availabilitySlots)[number];
   isAvailable: boolean;
 };
+
+const availabilitySlotMeta: Record<
+  (typeof availabilitySlots)[number],
+  { label: string; hours: string }
+> = {
+  morning: {
+    label: "Morning",
+    hours: "8:00 AM - 12:00 PM",
+  },
+  afternoon: {
+    label: "Afternoon",
+    hours: "12:00 PM - 4:00 PM",
+  },
+  evening: {
+    label: "Evening",
+    hours: "4:00 PM - 8:00 PM",
+  },
+  night: {
+    label: "Night",
+    hours: "8:00 PM - 11:00 PM",
+  },
+};
+
+const availabilityDayMeta = [
+  { short: "Mon", full: "Monday" },
+  { short: "Tue", full: "Tuesday" },
+  { short: "Wed", full: "Wednesday" },
+  { short: "Thu", full: "Thursday" },
+  { short: "Fri", full: "Friday" },
+  { short: "Sat", full: "Saturday" },
+  { short: "Sun", full: "Sunday" },
+] as const;
 
 type RewardsLedger = {
   balance: {
@@ -240,6 +271,24 @@ export function ProfilePage() {
       availability.map((cell) => [`${cell.dayOfWeek}-${cell.slot}`, cell.isAvailable] as const),
     );
   }, [availability]);
+  const availabilityCalendar = useMemo(
+    () =>
+      availabilityDayMeta.map((day, dayIndex) => {
+        const slots = availabilitySlots.map((slot) => ({
+          slot,
+          active: availabilityMap.get(`${dayIndex}-${slot}`) ?? false,
+          ...availabilitySlotMeta[slot],
+        }));
+
+        return {
+          ...day,
+          dayIndex,
+          activeCount: slots.filter((entry) => entry.active).length,
+          slots,
+        };
+      }),
+    [availabilityMap],
+  );
 
   function handleDraftChange(field: "fullName" | "headline" | "location", value: string) {
     setProfileDraft((current) => ({
@@ -1023,50 +1072,64 @@ export function ProfilePage() {
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <h2 id="availability-title" className="font-bold text-slate-950">
-                    Availability matrix
+                    Availability calendar
                   </h2>
                   <p className="mt-1 text-sm leading-6 text-slate-600">
-                    Set hour-block availability so recruiters can instant-book verified shifts.
+                    Set your weekly calendar so recruiters can see the exact hours you are open each day.
                   </p>
                 </div>
                 <Button size="sm" onClick={() => void saveAvailabilityMatrix()} disabled={availabilityBusy}>
                   {availabilityBusy ? "Saving..." : "Save availability"}
                 </Button>
               </div>
-              <div className="mt-5 overflow-x-auto">
-                <div className="grid min-w-[720px] grid-cols-[100px_repeat(7,minmax(0,1fr))] gap-2">
-                  <div />
-                  {availabilityDays.map((day) => (
-                    <div key={day} className="px-2 py-2 text-center text-xs font-bold uppercase tracking-[0.12em] text-slate-500">
-                      {day}
-                    </div>
-                  ))}
-                  {availabilitySlots.map((slot) => (
-                    <div key={slot} className="contents">
-                      <div
-                        key={`${slot}-label`}
-                        className="flex items-center rounded-xl bg-slate-50 px-3 text-sm font-semibold capitalize text-slate-700"
-                      >
-                        {slot}
+              <div className="mt-5 rounded-[1.6rem] border border-slate-200 bg-slate-50/70 p-3 sm:p-4">
+                <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+                  {availabilityCalendar.map((day) => (
+                    <div
+                      key={day.short}
+                      className="rounded-[1.5rem] border border-slate-200 bg-white p-4 shadow-[0_10px_30px_rgba(15,23,42,0.04)]"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <p className="text-xs font-bold uppercase tracking-[0.16em] text-indigo-700">
+                            {day.short}
+                          </p>
+                          <h3 className="mt-1 text-base font-bold text-slate-950">{day.full}</h3>
+                        </div>
+                        <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
+                          {day.activeCount
+                            ? `${day.activeCount} ${day.activeCount === 1 ? "slot" : "slots"}`
+                            : "Off day"}
+                        </span>
                       </div>
-                      {availabilityDays.map((_, dayIndex) => {
-                        const active = availabilityMap.get(`${dayIndex}-${slot}`) ?? false;
-
-                        return (
+                      <div className="mt-4 space-y-2.5">
+                        {day.slots.map((slot) => (
                           <button
-                            key={`${dayIndex}-${slot}`}
+                            key={`${day.dayIndex}-${slot.slot}`}
                             type="button"
-                            onClick={() => toggleAvailability(dayIndex, slot)}
-                            className={`min-h-12 rounded-xl border text-sm font-semibold transition-colors ${
-                              active
-                                ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                                : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                            onClick={() => toggleAvailability(day.dayIndex, slot.slot)}
+                            className={`w-full rounded-[1.2rem] border px-3 py-3 text-left transition-colors ${
+                              slot.active
+                                ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+                                : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
                             }`}
                           >
-                            {active ? "Available" : "Off"}
+                            <div className="flex items-start justify-between gap-3">
+                              <div>
+                                <p className="text-sm font-semibold">{slot.label}</p>
+                                <p className="mt-1 text-xs font-medium text-slate-500">{slot.hours}</p>
+                              </div>
+                              <span
+                                className={`rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em] ${
+                                  slot.active ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-500"
+                                }`}
+                              >
+                                {slot.active ? "Open" : "Off"}
+                              </span>
+                            </div>
                           </button>
-                        );
-                      })}
+                        ))}
+                      </div>
                     </div>
                   ))}
                 </div>
