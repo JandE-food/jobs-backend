@@ -129,7 +129,7 @@ export function KindredChrome({ children }: { children: ReactNode }) {
         <Suspense fallback={null}>
           <div
             className={
-              immersiveFeedRoute || discoverySettingsRoute || profileRoute ? "hidden sm:block" : ""
+              profileRoute ? "hidden" : immersiveFeedRoute || discoverySettingsRoute ? "hidden sm:block" : ""
             }
           >
             <TopBar />

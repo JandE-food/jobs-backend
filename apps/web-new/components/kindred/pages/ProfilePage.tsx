@@ -20,7 +20,7 @@ import {
 import { useKindredAuth } from "../app/kindred-provider";
 import { AVATARS, skillSuggestions, type PortfolioClip } from "../mock";
 import { Avatar, Badge, Button, Card } from "../primitives";
-import { navigateWithTransition } from "../TransitionLink";
+import { ProfileOverview } from "./ProfileOverview";
 import {
   getStoredProfileWorkspace,
   getStoredPersonaMode,
@@ -66,6 +66,7 @@ export function ProfilePage() {
   const [personaMode, setPersonaMode] = useState<PersonaMode>(() => getStoredPersonaMode());
   const [savedProfile, setSavedProfile] = useState(() => getStoredProfileWorkspace(workspaceIdentity));
   const [isEditing, setIsEditing] = useState(false);
+  const [accountDetails, setAccountDetails] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
   const [showSkillInput, setShowSkillInput] = useState(false);
   const [newSkill, setNewSkill] = useState("");
@@ -472,8 +473,20 @@ export function ProfilePage() {
     }
   }
 
+  if (!accountDetails) {
+    return <ProfileOverview
+      name={savedProfile.fullName || user?.fullName || "Your profile"}
+      profile={savedProfile}
+      resume={resume}
+      onToggle={toggleOpenToWork}
+      onEdit={() => { setAccountDetails(true); setIsEditing(true); }}
+      onSignOut={async () => { await signOut(); router.replace("/"); }}
+    />;
+  }
+
   return (
     <div className="ui-fade-up space-y-8 xl:space-y-10">
+      <button type="button" className="text-sm font-bold text-brand-700" onClick={() => { handleCancelEdit(); setAccountDetails(false); }}>Back to my account</button>
       <section aria-labelledby="profile-title">
         <Card className="overflow-hidden">
           <div className="relative h-24 bg-slate-200">
