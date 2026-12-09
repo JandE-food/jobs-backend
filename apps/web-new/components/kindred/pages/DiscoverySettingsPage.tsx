@@ -718,40 +718,9 @@ function TalentDiscoverySettingsForm() {
       onApply={handleApply}
     >
       <SettingsSection
-        title="Modes"
-        description="Choose the feed preset you want BEJELI to prioritize first."
+        title="Roles"
+        description="Choose the role groups you want discovery to prioritize."
       >
-        <div className="md:col-span-2">
-          <SingleChipField
-            label="Mode"
-            fieldName="feedMode"
-            helper="Quick ranking preset."
-            options={["For You", "Nearby", "Verified", "Urgent Hiring", "Remote First"]}
-            value={settings.feedMode}
-            onChange={(next) =>
-              updateSettings({ feedMode: next as TalentDiscoverySettings["feedMode"] })
-            }
-          />
-        </div>
-      </SettingsSection>
-
-      <SettingsSection
-        title="Role & Industry"
-        description="Set the job families and company sectors you want to see most often."
-      >
-        <PickerField
-          label="Industries"
-          fieldName="preferredSectors"
-          helper="The sectors you want discovery to lean toward."
-          options={talentSectorOptions}
-          values={settings.preferredSectors}
-          onToggle={(option) =>
-            updateSettings({
-              preferredSectors: toggleArrayValue(settings.preferredSectors, option),
-            })
-          }
-          placeholder="Choose sectors"
-        />
         <PickerField
           label="Roles"
           fieldName="preferredRoles"
@@ -765,52 +734,12 @@ function TalentDiscoverySettingsForm() {
           }
           placeholder="Choose roles"
         />
-        <MultiChipField
-          label="Work Style"
-          fieldName="workModels"
-          helper="Preferred working setup."
-          options={talentWorkModelOptions}
-          values={settings.workModels}
-          onToggle={(option) =>
-            updateSettings({
-              workModels: toggleArrayValue(
-                settings.workModels,
-                option as (typeof talentWorkModelOptions)[number],
-              ),
-            })
-          }
-        />
-        <MultiChipField
-          label="Employment Type"
-          fieldName="employmentTypes"
-          helper="Contract styles you are open to."
-          options={talentEmploymentTypeOptions}
-          values={settings.employmentTypes}
-          onToggle={(option) =>
-            updateSettings({
-              employmentTypes: toggleArrayValue(
-                settings.employmentTypes,
-                option as (typeof talentEmploymentTypeOptions)[number],
-              ),
-            })
-          }
-        />
       </SettingsSection>
 
       <SettingsSection
         title="Location & Pay"
         description="Keep the feed aligned to where you want to work and what range makes sense."
       >
-        <SingleChipField
-          label="Location Type"
-          fieldName="locationMode"
-          helper="How tightly location should shape ranking."
-          options={talentLocationModeOptions}
-          value={settings.locationMode}
-          onChange={(next) =>
-            updateSettings({ locationMode: next as TalentDiscoverySettings["locationMode"] })
-          }
-        />
         <TextField
           label="Location"
           fieldName="searchLocation"
@@ -831,149 +760,6 @@ function TalentDiscoverySettingsForm() {
               salaryMax: Math.max(next, settings.salaryMax),
             })
           }
-        />
-      </SettingsSection>
-
-      <SettingsSection
-        title="Quality & Trust"
-        description="Use freshness, verification, and benefits to keep the feed high signal."
-      >
-        <MultiChipField
-          label="Experience Level"
-          fieldName="experienceLevels"
-          helper="The seniority bands you want to see."
-          options={talentExperienceLevelOptions}
-          values={settings.experienceLevels}
-          onToggle={(option) =>
-            updateSettings({
-              experienceLevels: toggleArrayValue(
-                settings.experienceLevels,
-                option as (typeof talentExperienceLevelOptions)[number],
-              ),
-            })
-          }
-        />
-        <SingleChipField
-          label="Post Freshness"
-          fieldName="freshnessWindow"
-          helper="How recent posts should be."
-          options={talentFreshnessOptions}
-          value={settings.freshnessWindow}
-          onChange={(next) =>
-            updateSettings({ freshnessWindow: next as TalentDiscoverySettings["freshnessWindow"] })
-          }
-        />
-        <ToggleField
-          label="Verified Companies Only"
-          fieldName="verifiedCompaniesOnly"
-          helper="Limit discovery to verified employers."
-          checked={settings.verifiedCompaniesOnly}
-          onChange={(next) => updateSettings({ verifiedCompaniesOnly: next })}
-        />
-        <ToggleField
-          label="Verified Recruiters Only"
-          fieldName="verifiedRecruitersOnly"
-          helper="Only surface posts from verified recruiters."
-          checked={settings.verifiedRecruitersOnly}
-          onChange={(next) => updateSettings({ verifiedRecruitersOnly: next })}
-        />
-        <PickerField
-          label="Benefits"
-          fieldName="benefitPreferences"
-          helper="Benefits you want discovery to favor."
-          options={talentBenefitOptions}
-          values={settings.benefitPreferences}
-          onToggle={(option) =>
-            updateSettings({
-              benefitPreferences: toggleArrayValue(
-                settings.benefitPreferences,
-                option as (typeof talentBenefitOptions)[number],
-              ),
-            })
-          }
-          placeholder="Choose benefits"
-        />
-        <MultiChipField
-          label="Company Size"
-          fieldName="companySize"
-          helper="Company stages that fit your preference."
-          options={talentCompanySizeOptions}
-          values={settings.companySize}
-          onToggle={(option) =>
-            updateSettings({
-              companySize: toggleArrayValue(
-                settings.companySize,
-                option as (typeof talentCompanySizeOptions)[number],
-              ),
-            })
-          }
-        />
-      </SettingsSection>
-
-      <SettingsSection
-        title="Flex Rules"
-        description="Optional expansion rules for when the feed gets thin."
-        collapsible
-        defaultOpen={false}
-        collapsedNote="Show these only if you want discovery to stretch your filters when supply is low."
-      >
-        <ToggleField
-          label="Show Near Matches"
-          fieldName="allowNearMatches"
-          helper="Allow close-but-not-perfect matches into the feed."
-          checked={settings.allowNearMatches}
-          onChange={(next) => updateSettings({ allowNearMatches: next })}
-        />
-        <ToggleField
-          label="Expand Distance If Feed Is Low"
-          fieldName="expandDistanceIfLowSupply"
-          helper="Broaden the search radius when supply is limited."
-          checked={settings.expandDistanceIfLowSupply}
-          onChange={(next) => updateSettings({ expandDistanceIfLowSupply: next })}
-        />
-        <ToggleField
-          label="Expand Pay Range If Feed Is Low"
-          fieldName="expandSalaryIfLowSupply"
-          helper="Widen compensation matching when the feed is too narrow."
-          checked={settings.expandSalaryIfLowSupply}
-          onChange={(next) => updateSettings({ expandSalaryIfLowSupply: next })}
-        />
-        <ToggleField
-          label="Include Aspirational Roles"
-          fieldName="includeAspirationalRoles"
-          helper="Mix in stretch roles that are still close to your profile."
-          checked={settings.includeAspirationalRoles}
-          onChange={(next) => updateSettings({ includeAspirationalRoles: next })}
-        />
-      </SettingsSection>
-
-      <SettingsSection
-        title="Advanced"
-        description="Low-frequency ranking controls for tighter feed behavior."
-        collapsible
-        defaultOpen={false}
-        collapsedNote="Show advanced controls only when you want stricter feed behavior or match ordering."
-      >
-        <ToggleField
-          label="Strict Filters"
-          fieldName="strictFilters"
-          helper="Require discovery to honor your filters more aggressively."
-          checked={settings.strictFilters}
-          onChange={(next) => updateSettings({ strictFilters: next })}
-        />
-        <ToggleField
-          label="Hide Seen Videos"
-          fieldName="hideSeenVideos"
-          helper="Keep previously watched videos out of the feed."
-          checked={settings.hideSeenVideos}
-          onChange={(next) => updateSettings({ hideSeenVideos: next })}
-        />
-        <ToggleField
-          label="Prioritize Best Matches First"
-          fieldName="prioritizeHighMatch"
-          helper="Push the highest-scoring matches to the top."
-          checked={settings.prioritizeHighMatch}
-          onChange={(next) => updateSettings({ prioritizeHighMatch: next })}
         />
       </SettingsSection>
     </SettingsScaffold>
@@ -1032,26 +818,8 @@ function RecruiterDiscoverySettingsForm() {
       onApply={handleApply}
     >
       <SettingsSection
-        title="Modes"
-        description="Choose the recruiter preset BEJELI should optimize first."
-      >
-        <div className="md:col-span-2">
-          <SingleChipField
-            label="Mode"
-            fieldName="feedMode"
-            helper="Quick ranking preset."
-            options={recruiterModeOptions}
-            value={settings.feedMode}
-            onChange={(next) =>
-              updateSettings({ feedMode: next as RecruiterDiscoverySettings["feedMode"] })
-            }
-          />
-        </div>
-      </SettingsSection>
-
-      <SettingsSection
-        title="Role Fit"
-        description="Define the candidate profile, skills, and work style that should lead the feed."
+        title="Roles"
+        description="Choose the talent roles you want recruiter discovery to prioritize."
       >
         <PickerField
           label="Target Roles"
@@ -1066,91 +834,12 @@ function RecruiterDiscoverySettingsForm() {
           }
           placeholder="Choose roles"
         />
-        <PickerField
-          label="Skills"
-          fieldName="requiredSkills"
-          helper="Key skills discovery should favor."
-          options={recruiterSkillOptions}
-          values={settings.requiredSkills}
-          onToggle={(option) =>
-            updateSettings({
-              requiredSkills: toggleArrayValue(settings.requiredSkills, option),
-            })
-          }
-          placeholder="Choose skills"
-        />
-        <SliderField
-          label="Minimum Experience"
-          fieldName="experienceMinYears"
-          helper="Minimum years of experience."
-          value={settings.experienceMinYears}
-          min={0}
-          max={15}
-          step={1}
-          suffix=" yrs"
-          onChange={(next) => updateSettings({ experienceMinYears: next })}
-        />
-        <MultiChipField
-          label="Seniority"
-          fieldName="experienceLevels"
-          helper="Seniority bands you want to target."
-          options={recruiterExperienceLevelOptions}
-          values={settings.experienceLevels}
-          onToggle={(option) =>
-            updateSettings({
-              experienceLevels: toggleArrayValue(
-                settings.experienceLevels,
-                option as (typeof recruiterExperienceLevelOptions)[number],
-              ),
-            })
-          }
-        />
-        <MultiChipField
-          label="Availability"
-          fieldName="availabilityStatus"
-          helper="Availability signals that matter most."
-          options={recruiterAvailabilityOptions}
-          values={settings.availabilityStatus}
-          onToggle={(option) =>
-            updateSettings({
-              availabilityStatus: toggleArrayValue(
-                settings.availabilityStatus,
-                option as (typeof recruiterAvailabilityOptions)[number],
-              ),
-            })
-          }
-        />
-        <MultiChipField
-          label="Work Model"
-          fieldName="workModelFit"
-          helper="Working arrangements that match the role."
-          options={recruiterWorkModelFitOptions}
-          values={settings.workModelFit}
-          onToggle={(option) =>
-            updateSettings({
-              workModelFit: toggleArrayValue(
-                settings.workModelFit,
-                option as (typeof recruiterWorkModelFitOptions)[number],
-              ),
-            })
-          }
-        />
       </SettingsSection>
 
       <SettingsSection
-        title="Location & Compensation"
-        description="Keep recruiter discovery aligned to where and how you can hire."
+        title="Location & Pay"
+        description="Keep recruiter discovery aligned to location and pay."
       >
-        <SingleChipField
-          label="Search Area"
-          fieldName="locationMode"
-          helper="How tightly location should affect ranking."
-          options={recruiterLocationModeOptions}
-          value={settings.locationMode}
-          onChange={(next) =>
-            updateSettings({ locationMode: next as RecruiterDiscoverySettings["locationMode"] })
-          }
-        />
         <TextField
           label="Location"
           fieldName="searchLocation"
@@ -1161,7 +850,7 @@ function RecruiterDiscoverySettingsForm() {
           icon={<MapPinIcon className="h-4 w-4 text-slate-400" aria-hidden="true" />}
         />
         <CurrencyMinimumField
-          label="Compensation Expectation"
+          label="Pay Range"
           fieldName="compensationMin"
           helper="Lowest compensation level you want candidate discovery to target."
           value={settings.compensationMin}
@@ -1171,145 +860,6 @@ function RecruiterDiscoverySettingsForm() {
               compensationMax: Math.max(next, settings.compensationMax),
             })
           }
-        />
-      </SettingsSection>
-
-      <SettingsSection
-        title="Screening & Trust"
-        description="Use compliance, completeness, and recency to keep candidate quality high."
-      >
-        <MultiChipField
-          label="Right to Work"
-          fieldName="rightToWorkStatus"
-          helper="Eligibility statuses to include."
-          options={recruiterRightToWorkOptions}
-          values={settings.rightToWorkStatus}
-          onToggle={(option) =>
-            updateSettings({
-              rightToWorkStatus: toggleArrayValue(
-                settings.rightToWorkStatus,
-                option as (typeof recruiterRightToWorkOptions)[number],
-              ),
-            })
-          }
-        />
-        <PickerField
-          label="Certifications"
-          fieldName="certificationRequirements"
-          helper="Certifications that should raise candidate rank."
-          options={recruiterCertificationOptions}
-          values={settings.certificationRequirements}
-          onToggle={(option) =>
-            updateSettings({
-              certificationRequirements: toggleArrayValue(
-                settings.certificationRequirements,
-                option,
-              ),
-            })
-          }
-          placeholder="Choose certifications"
-        />
-        <SliderField
-          label="Minimum Profile Completeness"
-          fieldName="profileCompletenessMin"
-          helper="Baseline completeness required for discovery."
-          value={settings.profileCompletenessMin}
-          min={0}
-          max={100}
-          step={5}
-          suffix="%"
-          onChange={(next) => updateSettings({ profileCompletenessMin: next })}
-        />
-        <SingleChipField
-          label="Recently Active"
-          fieldName="activityWindow"
-          helper="How recent candidate activity should be."
-          options={recruiterActivityWindowOptions}
-          value={settings.activityWindow}
-          onChange={(next) =>
-            updateSettings({ activityWindow: next as RecruiterDiscoverySettings["activityWindow"] })
-          }
-        />
-        <ToggleField
-          label="Video Required"
-          fieldName="mustHaveVideo"
-          helper="Only show candidates with intro video content."
-          checked={settings.mustHaveVideo}
-          onChange={(next) => updateSettings({ mustHaveVideo: next })}
-        />
-        <ToggleField
-          label="CV Required"
-          fieldName="mustHaveCv"
-          helper="Only show candidates with an attached CV."
-          checked={settings.mustHaveCv}
-          onChange={(next) => updateSettings({ mustHaveCv: next })}
-        />
-      </SettingsSection>
-
-      <SettingsSection
-        title="Flex Rules"
-        description="Optional expansion rules for when recruiter discovery gets thin."
-        collapsible
-        defaultOpen={false}
-        collapsedNote="Show these only if you want discovery to widen the pool automatically."
-      >
-        <ToggleField
-          label="Show Adjacent Candidates"
-          fieldName="allowAdjacentCandidates"
-          helper="Allow near-fit candidates into the feed."
-          checked={settings.allowAdjacentCandidates}
-          onChange={(next) => updateSettings({ allowAdjacentCandidates: next })}
-        />
-        <ToggleField
-          label="Expand Distance If Feed Is Low"
-          fieldName="expandDistanceIfLowSupply"
-          helper="Broaden the location radius when supply is limited."
-          checked={settings.expandDistanceIfLowSupply}
-          onChange={(next) => updateSettings({ expandDistanceIfLowSupply: next })}
-        />
-        <ToggleField
-          label="Expand Experience Range If Feed Is Low"
-          fieldName="expandExperienceIfLowSupply"
-          helper="Loosen experience matching when the feed is too narrow."
-          checked={settings.expandExperienceIfLowSupply}
-          onChange={(next) => updateSettings({ expandExperienceIfLowSupply: next })}
-        />
-        <ToggleField
-          label="Include Trainable Talent"
-          fieldName="includeTrainableTalent"
-          helper="Allow promising candidates who can ramp quickly."
-          checked={settings.includeTrainableTalent}
-          onChange={(next) => updateSettings({ includeTrainableTalent: next })}
-        />
-      </SettingsSection>
-
-      <SettingsSection
-        title="Advanced"
-        description="Low-frequency ranking controls for stricter recruiter filtering."
-        collapsible
-        defaultOpen={false}
-        collapsedNote="Show advanced controls only when you need tighter gating or stronger ordering."
-      >
-        <ToggleField
-          label="Strict Filters"
-          fieldName="strictFilters"
-          helper="Require discovery to honor your filters more aggressively."
-          checked={settings.strictFilters}
-          onChange={(next) => updateSettings({ strictFilters: next })}
-        />
-        <ToggleField
-          label="Hide Seen Videos"
-          fieldName="hideSeenVideos"
-          helper="Keep watched profiles out of the feed."
-          checked={settings.hideSeenVideos}
-          onChange={(next) => updateSettings({ hideSeenVideos: next })}
-        />
-        <ToggleField
-          label="Prioritize Best Matches First"
-          fieldName="prioritizeTopMatches"
-          helper="Push the strongest-ranked matches to the top."
-          checked={settings.prioritizeTopMatches}
-          onChange={(next) => updateSettings({ prioritizeTopMatches: next })}
         />
       </SettingsSection>
     </SettingsScaffold>

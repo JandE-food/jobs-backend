@@ -12,7 +12,6 @@ import {
   UploadCloudIcon,
   VideoIcon,
 } from "../icons";
-import { me } from "../mock";
 import { Avatar, Badge, Button, Card } from "../primitives";
 import {
   getStoredProfileWorkspace,
@@ -64,13 +63,19 @@ type SubscriptionPrompt = {
 };
 
 function buildCurrentAuthor(profile: ProfileWorkspace) {
+  const normalizedName = profile.fullName.trim();
+
   return {
-    ...me,
-    name: profile.fullName || me.name,
-    title: profile.headline || me.title,
+    id:
+      normalizedName
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "current-user",
+    name: normalizedName || "Your profile",
+    title: profile.headline.trim() || "Member",
     company: profile.openToWork ? "Open to work" : "Private profile",
-    location: profile.location || me.location,
-    avatar: profile.avatarSrc || me.avatar,
+    location: profile.location.trim() || "Location pending",
+    avatar: profile.avatarSrc || "",
   };
 }
 

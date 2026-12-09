@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { XIcon } from "lucide-react";
 
-const storageKey = "uk-cloud-cookie-consent";
+const storageKey = "bejeli-cookie-consent";
 
 function getInitialVisibility() {
   if (typeof window === "undefined") {
@@ -38,7 +38,7 @@ export function CookieBanner() {
         </button>
       </div>
       <p className="mt-1.5 text-xs leading-relaxed text-ink-mute">
-        We use a small cookie banner now so billing and privacy flows can grow into GDPR-ready consent management later.
+        We use essential cookies to keep sign-in, billing, and privacy settings working as expected.
       </p>
       <button
         type="button"

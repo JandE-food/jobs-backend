@@ -9,8 +9,8 @@ export default function PrivacyPage() {
         <span className="hero-kicker">Privacy</span>
         <h1>Privacy controls</h1>
         <p className="muted-copy">
-          Request deletion, export your session-linked data, and test the admin
-          deletion endpoint without leaving the website shell.
+          Request account deletion and export your data from one place while signed
+          in to your account.
         </p>
         <Link className="secondary-button" href="/">
           Back home

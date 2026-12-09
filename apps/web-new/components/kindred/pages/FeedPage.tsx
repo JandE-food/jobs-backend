@@ -28,16 +28,14 @@ import {
 
 import { motion, useReducedMotion } from "../motion";
 import { navigateWithTransition, TransitionLink } from "../TransitionLink";
-import { feed, me, type FeedItem } from "../mock";
+import { type FeedItem } from "../mock";
 import { useKindredAuth } from "../app/kindred-provider";
-import { rankFeedForRecruiter, rankFeedForTalent } from "../discovery-matching";
+import { rankFeedForTalent } from "../discovery-matching";
 import { Avatar, Badge, Button, Card, MatchRing, cn } from "../primitives";
 import { type ImmersiveShortItem } from "./ImmersiveShortsHome";
 import { apiUrl, authedFetch, readJsonResponse } from "../../api";
 import {
-  feedStorageKey,
   getStoredProfileWorkspace,
-  getStoredRecruiterDiscoverySettings,
   getStoredResumeWorkspace,
   getStoredTalentDiscoverySettings,
   readFileAsDataUrl,
@@ -260,13 +258,19 @@ function ComposeCard({
 }
 
 function buildCurrentAuthor(profile: ProfileWorkspace) {
+  const normalizedName = profile.fullName.trim();
+
   return {
-    ...me,
-    name: profile.fullName || me.name,
-    title: profile.headline || me.title,
+    id:
+      normalizedName
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "current-user",
+    name: normalizedName || "Your profile",
+    title: profile.headline.trim() || "Member",
     company: profile.openToWork ? "Open to work" : "Private profile",
-    location: profile.location || me.location,
-    avatar: profile.avatarSrc || me.avatar,
+    location: profile.location.trim() || "Location pending",
+    avatar: profile.avatarSrc || "",
   };
 }
 
@@ -325,12 +329,16 @@ function mapSyncedPostToWebItem(post: SyncedFeedPost): Extract<FeedItem, { kind:
     id: post.id,
     channel: post.channel,
     author: {
-      ...me,
+      id:
+        post.authorName
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "") || `author-${post.id}`,
       name: post.authorName,
       title: post.authorTitle,
-      company: "BEJELI",
+      company: "",
       location: post.authorLocation,
-      avatar: post.authorAvatarUri || me.avatar,
+      avatar: post.authorAvatarUri || "",
     },
     time: formatSyncedPostTime(post.updatedAt || post.createdAt),
     body: post.body,
@@ -952,32 +960,14 @@ function FeedPromptModal({
 export function FeedPage() {
   const router = useRouter();
   const { token, user } = useKindredAuth();
-  const recruiterViewer = user?.role === "recruiter" || user?.role === "admin";
-  const searchHref =
-    recruiterViewer
-      ? "/recruiter/candidates?focus=search"
-      : "/jobs?focus=search";
-  const discoveryHref =
-    recruiterViewer
-      ? "/recruiter/discovery-settings"
-      : "/discovery-settings";
+  const searchHref = "/jobs?focus=search";
+  const discoveryHref = "/discovery-settings";
   const workspaceIdentity = {
     userId: user?.id,
     userFullName: user?.fullName,
     userEmail: user?.email,
   };
-  const [feedItems, setFeedItems] = useState<FeedItem[]>(() => {
-    if (typeof window === "undefined") {
-      return feed;
-    }
-
-    try {
-      const raw = window.localStorage.getItem(feedStorageKey);
-      return raw ? (JSON.parse(raw) as FeedItem[]) : feed;
-    } catch {
-      return feed;
-    }
-  });
+  const [feedItems, setFeedItems] = useState<FeedItem[]>([]);
   const [composerText, setComposerText] = useState("");
   const [composerMedia, setComposerMedia] = useState<ComposerMedia[]>([]);
   const [composerStatus, setComposerStatus] = useState("");
@@ -1013,10 +1003,6 @@ export function FeedPage() {
     () => getStoredTalentDiscoverySettings(workspaceIdentity),
     [workspaceIdentity.userEmail, workspaceIdentity.userFullName, workspaceIdentity.userId],
   );
-  const recruiterDiscoverySettings = useMemo(
-    () => getStoredRecruiterDiscoverySettings(workspaceIdentity),
-    [workspaceIdentity.userEmail, workspaceIdentity.userFullName, workspaceIdentity.userId],
-  );
   const author = useMemo(() => buildCurrentAuthor(profile), [profile]);
   const profileReadiness = useMemo(
     () =>
@@ -1027,15 +1013,10 @@ export function FeedPage() {
     [profile.portfolio.length, resume.skills.length],
   );
   const rankedDiscoveryItems = useMemo(
-    () =>
-      recruiterViewer
-        ? rankFeedForRecruiter(feedItems, recruiterDiscoverySettings)
-        : rankFeedForTalent(feedItems, talentDiscoverySettings, profile, resume),
+    () => rankFeedForTalent(feedItems, talentDiscoverySettings, profile, resume),
     [
       feedItems,
       profile,
-      recruiterDiscoverySettings,
-      recruiterViewer,
       resume,
       talentDiscoverySettings,
     ],
@@ -1169,18 +1150,13 @@ export function FeedPage() {
       return;
     }
 
-    const premiumHref = recruiterViewer
-      ? "/pricing?highlight=company_premium"
-      : "/pricing?highlight=user_premium";
+    const premiumHref = "/pricing?highlight=user_premium";
     const timer = window.setTimeout(() => {
       setFeedPrompt({
-        badge: recruiterViewer ? "Premium companies" : "Premium users",
-        title: recruiterViewer
-          ? "Upgrade your company plan"
-          : "Upgrade your talent plan",
-        copy: recruiterViewer
-          ? "Basic Companies includes 10 endorsements each month. Premium Companies unlocks 200 endorsements every month."
-          : "Users includes 10 endorsements each month. Premium Users unlocks 200 endorsements every month.",
+        badge: "Premium users",
+        title: "Upgrade your talent plan",
+        copy:
+          "Basic users include 10 endorsements each month. Premium users unlock 200 endorsements every month.",
         ctaHref: premiumHref,
         ctaLabel: "Upgrade to premium",
       });
@@ -1194,7 +1170,6 @@ export function FeedPage() {
     billingSummary?.entitlements?.active,
     billingSummary?.entitlements?.premium,
     feedPrompt,
-    recruiterViewer,
     user,
   ]);
 
@@ -1260,15 +1235,8 @@ export function FeedPage() {
   }, []);
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(feedStorageKey, JSON.stringify(feedItems));
-    } catch {
-      // Keep the feed usable even if storage is unavailable.
-    }
-  }, [feedItems]);
-
-  useEffect(() => {
     if (!token) {
+      setFeedItems([]);
       return;
     }
 
@@ -1280,19 +1248,7 @@ export function FeedPage() {
           return;
         }
 
-        setFeedItems((current) => {
-          const syncedItems = posts.map(mapSyncedPostToWebItem);
-          const preservedItems = current.filter(
-            (item) =>
-              !(
-                item.kind === "post" &&
-                item.author.id === me.id &&
-                item.id.startsWith("post-")
-              ),
-          );
-
-          return [...syncedItems, ...preservedItems];
-        });
+        setFeedItems(posts.map(mapSyncedPostToWebItem));
       })
       .catch(() => undefined);
 
@@ -1383,7 +1339,13 @@ export function FeedPage() {
     });
   }
 
-  function handlePublishPost() {
+  async function handlePublishPost() {
+    if (!token || !user) {
+      setComposerStatus("Log in to publish posts.");
+      navigateWithTransition(router, "/login");
+      return;
+    }
+
     const normalized = composerText.trim();
 
     if (!normalized && !composerMedia.length) {
@@ -1413,14 +1375,19 @@ export function FeedPage() {
       commentItems: [],
     };
 
-    setFeedItems((current) => [nextPost, ...current]);
-    if (token) {
-      void upsertSyncedFeedPost(token, mapWebPostToSyncedPost(nextPost));
+    try {
+      const syncedPost = mapWebPostToSyncedPost(nextPost);
+      await upsertSyncedFeedPost(token, syncedPost);
+      setFeedItems((current) => [mapSyncedPostToWebItem(syncedPost), ...current]);
+      setComposerText("");
+      setComposerMedia([]);
+      setComposerChannel("Work");
+      setComposerStatus("Post published to your feed.");
+    } catch (error) {
+      setComposerStatus(
+        error instanceof Error ? error.message : "Unable to publish your post right now.",
+      );
     }
-    setComposerText("");
-    setComposerMedia([]);
-    setComposerChannel("Work");
-    setComposerStatus("Post published to your feed.");
   }
 
   async function handleShareShort(shortId: string) {
@@ -1638,7 +1605,7 @@ export function FeedPage() {
         title: "Choose a BEJELI subscription",
         copy:
           "Every account now uses a paid BEJELI plan. Subscribe first to unlock monthly endorsements.",
-        ctaHref: recruiterViewer ? "/pricing?highlight=company_basic" : "/pricing?highlight=user_basic",
+        ctaHref: "/pricing?highlight=user_basic",
         ctaLabel: "Open pricing",
       });
       return;
@@ -1674,12 +1641,8 @@ export function FeedPage() {
             "Choose a subscription plan to unlock endorsements on the feed.",
           ctaHref:
             payload.error?.includes("used all") || billingSummary?.entitlements?.active
-              ? recruiterViewer
-                ? "/pricing?highlight=company_premium"
-                : "/pricing?highlight=user_premium"
-              : recruiterViewer
-                ? "/pricing?highlight=company_basic"
-                : "/pricing?highlight=user_basic",
+              ? "/pricing?highlight=user_premium"
+              : "/pricing?highlight=user_basic",
           ctaLabel:
             payload.error?.includes("used all") || billingSummary?.entitlements?.active
               ? "Upgrade to premium"
@@ -1873,11 +1836,6 @@ export function FeedPage() {
                 >
                   <SlidersHorizontalIcon className="h-5 w-5" aria-hidden="true" />
                 </TransitionLink>
-              </div>
-              <div className="pointer-events-none absolute left-1/2 top-[calc(env(safe-area-inset-top)+0.95rem)] z-30 -translate-x-1/2">
-                <span className="font-['Palatino_Linotype','Book_Antiqua','URW_Palladio_L',serif] text-[1.55rem] italic font-semibold tracking-[0.12em] text-white drop-shadow-[0_10px_22px_rgba(15,23,42,0.42)]">
-                  BEJELI
-                </span>
               </div>
               <div
                 className="absolute right-4 top-[calc(env(safe-area-inset-top)+0.9rem)] z-30"
@@ -2085,7 +2043,7 @@ export function FeedPage() {
             <div>
               <h2 className="font-display text-2xl font-bold">No shorts yet</h2>
               <p className="mt-3 text-sm leading-6 text-white/75">
-                Publish the first short to activate the immersive mobile feed.
+                {user ? "Your synced shorts will appear here once you publish video updates." : "Log in to load your home feed and publish your first short."}
               </p>
             </div>
           </div>
@@ -2367,7 +2325,9 @@ export function FeedPage() {
                     No shorts yet
                   </h2>
                   <p className="mt-2 text-sm leading-6 text-slate-600">
-                    Create the first short or switch modes once your synced feed loads.
+                    {user
+                      ? "Your synced video posts will appear here once they are published."
+                      : "Log in to load your feed and start posting real updates."}
                   </p>
                 </Card>
               )}
@@ -2495,8 +2455,7 @@ export function FeedPage() {
                 </span>
               </div>
               <p className="mt-3 text-sm leading-6 text-slate-600">
-                Your feed now uses the same centered reel structure as the recruiter experience,
-                while keeping talent-specific actions and profile tools.
+                Your feed uses a centered reel layout while keeping profile actions and discovery tools close at hand.
               </p>
             </Card>
           </div>
@@ -2505,27 +2464,44 @@ export function FeedPage() {
 
       <section id="feed-tools" aria-label="Feed tools" className="hidden space-y-5 sm:block">
         <ProfileNudge avatarSrc={author.avatar} profileReadiness={profileReadiness} />
-        <ComposeCard
-          authorAvatar={author.avatar}
-          authorName={author.name}
-          body={composerText}
-          onBodyChange={setComposerText}
-          media={composerMedia}
-          selectedChannel={composerChannel}
-          onSelectChannel={(value) => {
-            if (value !== "All") {
-              setComposerChannel(value);
+        {user && token ? (
+          <ComposeCard
+            authorAvatar={author.avatar}
+            authorName={author.name}
+            body={composerText}
+            onBodyChange={setComposerText}
+            media={composerMedia}
+            selectedChannel={composerChannel}
+            onSelectChannel={(value) => {
+              if (value !== "All") {
+                setComposerChannel(value);
+              }
+            }}
+            onCreateDraft={handleCreateDraft}
+            onPickImages={(event) => handleMediaUpload(event, "image")}
+            onPickVideos={(event) => handleMediaUpload(event, "video")}
+            onRemoveMedia={(mediaId) =>
+              setComposerMedia((current) => current.filter((item) => item.id !== mediaId))
             }
-          }}
-          onCreateDraft={handleCreateDraft}
-          onPickImages={(event) => handleMediaUpload(event, "image")}
-          onPickVideos={(event) => handleMediaUpload(event, "video")}
-          onRemoveMedia={(mediaId) =>
-            setComposerMedia((current) => current.filter((item) => item.id !== mediaId))
-          }
-          onPublish={handlePublishPost}
-          statusMessage={composerStatus}
-        />
+            onPublish={() => void handlePublishPost()}
+            statusMessage={composerStatus}
+          />
+        ) : (
+          <Card className="border-slate-200/90 bg-white/95 p-5">
+            <p className="text-sm font-semibold text-slate-900">Log in to start your feed.</p>
+            <p className="mt-2 text-sm leading-7 text-slate-600">
+              Sign in to publish updates, upload media, and load your synced home feed.
+            </p>
+            <div className="mt-4">
+              <TransitionLink
+                href="/login"
+                className="inline-flex min-h-11 items-center justify-center rounded-full bg-slate-950 px-5 text-sm font-bold text-white transition-colors hover:bg-slate-800"
+              >
+                Log in
+              </TransitionLink>
+            </div>
+          </Card>
+        )}
         {streamItems.length ? (
           streamItems.map((item) => (
             <FeedItemView
@@ -2541,7 +2517,9 @@ export function FeedPage() {
           <Card className="border-slate-200/90 bg-white/95 p-5">
             <p className="text-sm font-semibold text-slate-900">No feed updates yet.</p>
             <p className="mt-2 text-sm leading-7 text-slate-600">
-              Publish the first update to activate the rest of your home stream.
+              {user
+                ? "Your synced posts will appear here once you publish or your network becomes active."
+                : "Log in to load your feed and start posting real updates."}
             </p>
           </Card>
         )}

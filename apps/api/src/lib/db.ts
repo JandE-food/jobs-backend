@@ -9,6 +9,9 @@ const connectionString =
 export const demoUserId = Number(process.env.DEMO_USER_ID ?? 1);
 export const demoUserEmail =
   process.env.DEMO_USER_EMAIL ?? "demo@ukcloud.local";
+export const adminUserId = Number(process.env.ADMIN_USER_ID ?? 999);
+export const adminUserEmail =
+  process.env.ADMIN_USER_EMAIL ?? "admin@bejeli.com";
 
 export const pool = new Pool({
   connectionString,
@@ -303,13 +306,16 @@ export async function initializeDatabase() {
       (3, 'james.whitfield@example.com', 'professional', '["professional"]'::jsonb, 'James Whitfield', $3, NOW()),
       (4, 'priya.nair@example.com', 'professional', '["professional"]'::jsonb, 'Priya Nair', $3, NOW()),
       (5, 'samuel.okafor@example.com', 'professional', '["professional"]'::jsonb, 'Samuel Okafor', $3, NOW()),
-      (6, 'martha.adeyemi@example.com', 'professional', '["professional"]'::jsonb, 'Martha Adeyemi', $3, NOW())
+      (6, 'martha.adeyemi@example.com', 'professional', '["professional"]'::jsonb, 'Martha Adeyemi', $3, NOW()),
+      ($4, $5, 'admin', '["admin"]'::jsonb, 'BEJELI Admin', $3, NOW())
      ON CONFLICT (id) DO UPDATE SET
       email = EXCLUDED.email,
+      role = EXCLUDED.role,
+      enabled_roles = EXCLUDED.enabled_roles,
       full_name = EXCLUDED.full_name,
       password_hash = EXCLUDED.password_hash,
       email_verified_at = EXCLUDED.email_verified_at`,
-    [demoUserId, demoUserEmail, seedPasswordHash],
+    [demoUserId, demoUserEmail, seedPasswordHash, adminUserId, adminUserEmail],
   );
 
   await pool.query(

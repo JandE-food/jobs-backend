@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
 
 import { usePathname, useRouter } from "next/navigation";
 
@@ -64,16 +64,9 @@ export function KindredChrome({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { hydrated, user } = useKindredAuth();
-  const immersiveFeedRoute = pathname === "/" || pathname === "/recruiter";
-  const discoverySettingsRoute =
-    pathname === "/discovery-settings" || pathname === "/recruiter/discovery-settings";
-  const allowLinkedSignup =
-    pathname === "/signup" &&
-    typeof window !== "undefined" &&
-    (
-      new URLSearchParams(window.location.search).get("linkExisting") === "1" ||
-      window.sessionStorage.getItem("bejeli-linked-signup") === "1"
-    );
+  const immersiveFeedRoute = pathname === "/";
+  const profileRoute = pathname === "/profile";
+  const discoverySettingsRoute = pathname === "/discovery-settings";
   const [guestPromptDismissed, setGuestPromptDismissed] = useState(() => {
     if (typeof window === "undefined") {
       return false;
@@ -87,19 +80,12 @@ export function KindredChrome({ children }: { children: ReactNode }) {
   });
 
   useEffect(() => {
-    if (pathname === "/signup" || typeof window === "undefined") {
+    if (!hydrated) {
       return;
     }
 
-    try {
-      window.sessionStorage.removeItem("bejeli-linked-signup");
-    } catch {
-      // Ignore storage cleanup issues.
-    }
-  }, [pathname]);
-
-  useEffect(() => {
-    if (!hydrated) {
+    if (isRecruiterRoute(pathname)) {
+      router.replace("/");
       return;
     }
 
@@ -110,25 +96,10 @@ export function KindredChrome({ children }: { children: ReactNode }) {
       return;
     }
 
-    if (
-      user &&
-      isRecruiterRoute(pathname) &&
-      user.role === "professional"
-    ) {
+    if (user && AUTH_ROUTES.has(pathname)) {
       router.replace("/");
-      return;
     }
-
-    if (user && user.role === "recruiter" && pathname === "/jobs") {
-      router.replace("/recruiter");
-      return;
-    }
-
-    if (user && AUTH_ROUTES.has(pathname) && !allowLinkedSignup) {
-      const homePath = user.role === "recruiter" || user.role === "admin" ? "/recruiter" : "/";
-      router.replace(homePath);
-    }
-  }, [allowLinkedSignup, hydrated, pathname, router, user]);
+  }, [hydrated, pathname, router, user]);
 
   const guestPromptOpen = hydrated && !user && pathname === "/" && !guestPromptDismissed;
 
@@ -155,9 +126,15 @@ export function KindredChrome({ children }: { children: ReactNode }) {
         >
           Skip to main content
         </a>
-        <div className={immersiveFeedRoute || discoverySettingsRoute ? "hidden sm:block" : ""}>
-          <TopBar />
-        </div>
+        <Suspense fallback={null}>
+          <div
+            className={
+              immersiveFeedRoute || discoverySettingsRoute || profileRoute ? "hidden sm:block" : ""
+            }
+          >
+            <TopBar />
+          </div>
+        </Suspense>
         <div
           className={`mx-auto flex w-full max-w-[1440px] gap-8 ${
             immersiveFeedRoute ? "px-0 sm:px-4" : "px-4"
@@ -170,7 +147,7 @@ export function KindredChrome({ children }: { children: ReactNode }) {
           </aside>
           <main
             id="main-content"
-            aria-label={isRecruiterRoute(pathname) ? "BEJELI recruiter workspace" : "BEJELI talent workspace"}
+            aria-label="BEJELI talent workspace"
             className={
               immersiveFeedRoute || discoverySettingsRoute
                 ? "min-w-0 flex-1 pt-0 sm:pt-3"

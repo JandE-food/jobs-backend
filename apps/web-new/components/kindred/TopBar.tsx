@@ -6,19 +6,15 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   BellIcon,
-  BookmarkIcon,
   BriefcaseBusinessIcon,
-  Building2Icon,
   PlusIcon,
   SearchIcon,
-  ShieldCheckIcon,
   UserRoundIcon,
 } from "lucide-react";
 
-import { apiUrl, authedFetch, readJsonResponse } from "../api";
+import { apiUrl, readJsonResponse } from "../api";
 import { useKindredAuth } from "./app/kindred-provider";
 import { jobs } from "./mock";
-import { me } from "./mock";
 import { Avatar, cn } from "./primitives";
 import { TransitionLink } from "./TransitionLink";
 
@@ -37,48 +33,35 @@ type CompanySuggestion = {
   location: string;
 };
 
-type CandidateSuggestion = {
-  id: number | string;
-  full_name: string;
-  headline: string;
-  location: string;
-};
-
 export function TopBar() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [query, setQuery] = useState("");
   const [companies, setCompanies] = useState<CompanySuggestion[]>([]);
-  const [candidates, setCandidates] = useState<CandidateSuggestion[]>([]);
   const [searchOpen, setSearchOpen] = useState(false);
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
   const router = useRouter();
   const { user } = useKindredAuth();
-  const recruiterMode = user?.role === "recruiter" || user?.role === "admin";
-  const feedRoute = pathname === "/" || pathname === "/recruiter";
-  const homeHref = recruiterMode ? "/recruiter" : "/";
-  const postHref = !user ? "/login" : recruiterMode ? "/recruiter/post" : "/post";
-  const profileHref = user ? "/profile" : "/profile";
+  const feedRoute = pathname === "/";
+  const homeHref = "/";
+  const postHref = !user ? "/login" : "/post";
+  const profileHref = "/profile";
   const searchShellRef = useRef<HTMLDivElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const [showFeedWordmark, setShowFeedWordmark] = useState(true);
-  const shouldFocusSearch =
-    searchParams.get("focus") === "search" &&
-    (pathname === "/jobs" || pathname === "/recruiter/candidates");
+  const shouldFocusSearch = searchParams.get("focus") === "search" && pathname === "/jobs";
   const searchQueryParam = searchParams.get("query") ?? "";
 
   function buildSearchHref(value: string) {
     const searchValue = value.trim();
     if (!searchValue) {
-      return recruiterMode ? "/recruiter/candidates" : "/jobs";
+      return "/jobs";
     }
 
     const params = new URLSearchParams({
       query: searchValue,
     });
-    return recruiterMode
-      ? `/recruiter/candidates?${params.toString()}`
-      : `/jobs?${params.toString()}`;
+    return `/jobs?${params.toString()}`;
   }
 
   useEffect(() => {
@@ -96,28 +79,10 @@ export function TopBar() {
       })
       .catch(() => undefined);
 
-    if (!recruiterMode) {
-      return () => {
-        active = false;
-      };
-    }
-
-    authedFetch(`${apiUrl}/recruiter/candidates`)
-      .then(async (response) => {
-        const payload = await readJsonResponse<{ candidates?: CandidateSuggestion[] }>(response);
-
-        if (!response.ok || !active) {
-          return;
-        }
-
-        setCandidates(payload.candidates ?? []);
-      })
-      .catch(() => undefined);
-
     return () => {
       active = false;
     };
-  }, [recruiterMode]);
+  }, []);
 
   useEffect(() => {
     setQuery(searchQueryParam);
@@ -159,7 +124,7 @@ export function TopBar() {
     }
 
     function syncFeedWordmark() {
-      setShowFeedWordmark(window.scrollY <= 24);
+      setShowFeedWordmark(window.scrollY <= 0);
     }
 
     syncFeedWordmark();
@@ -191,24 +156,6 @@ export function TopBar() {
         href: `/companies/${company.slug}`,
       }));
 
-    if (recruiterMode) {
-      const candidateMatches = candidates
-        .filter((candidate) =>
-          [candidate.full_name, candidate.headline, candidate.location]
-            .filter(Boolean)
-            .some((value) => value.toLowerCase().includes(normalized)),
-        )
-        .slice(0, 4)
-        .map((candidate) => ({
-          key: `candidate-${candidate.id}`,
-          label: candidate.full_name,
-          meta: `${candidate.headline || "Candidate"} · ${candidate.location || "Anywhere"} · Candidate`,
-      href: `/recruiter/candidates?query=${encodeURIComponent(candidate.full_name)}`,
-        }));
-
-      return [...candidateMatches, ...companyMatches].slice(0, 6);
-    }
-
     const jobMatches = jobs
       .filter((job) =>
         [job.role, job.company, job.location, ...job.reasons]
@@ -224,7 +171,7 @@ export function TopBar() {
       }));
 
     return [...jobMatches, ...companyMatches].slice(0, 6);
-  }, [candidates, companies, query, recruiterMode]);
+  }, [companies, query]);
 
   const activeSuggestionIndex =
     searchOpen && query.trim() && suggestions.length
@@ -308,7 +255,7 @@ export function TopBar() {
           </span>
           <span
             className={cn(
-              "hidden origin-left transition-all duration-300 ease-out sm:inline",
+              "hidden origin-left overflow-hidden transition-[max-width,transform,opacity] duration-300 ease-out sm:inline-flex",
               feedRoute
                 ? showFeedWordmark
                   ? "max-w-[9rem] translate-x-0 opacity-100"
@@ -425,11 +372,7 @@ export function TopBar() {
                     className="nav-dropdown-link w-full text-left"
                   >
                     <strong>Search for &quot;{query.trim()}&quot;</strong>
-                    <span>
-                      {recruiterMode
-                        ? "Search recruiter candidates and company results"
-                        : "Search role matches and company results"}
-                    </span>
+                    <span>Search role matches and company results</span>
                   </button>
                 )}
               </div>
@@ -438,30 +381,6 @@ export function TopBar() {
         </form>
 
         <div className="flex items-center gap-1.5">
-          {recruiterMode ? (
-            <>
-              <Link
-                href="/recruiter/companies"
-                className="hidden h-9 items-center gap-1.5 rounded-full border border-line px-3.5 text-sm font-bold text-ink transition-colors duration-150 hover:bg-canvas sm:inline-flex"
-              >
-                <Building2Icon className="h-4 w-4 text-ink-mute" />
-                Companies
-              </Link>
-              <Link
-                href="/recruiter/shortlists"
-                className="hidden h-9 items-center gap-1.5 rounded-full border border-line px-3.5 text-sm font-bold text-ink transition-colors duration-150 hover:bg-canvas lg:inline-flex"
-              >
-                <BookmarkIcon className="h-4 w-4 text-ink-mute" />
-                Shortlists
-              </Link>
-            </>
-          ) : null}
-
-          <span className="mr-1 hidden items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-success lg:inline-flex">
-            <ShieldCheckIcon className="h-3.5 w-3.5" />
-            UK data protected
-          </span>
-
           <TransitionLink
             href={postHref}
             className="inline-flex h-9 items-center gap-1.5 rounded-full bg-brand-600 px-3.5 text-sm font-bold text-white transition-colors duration-150 hover:bg-brand-700"
@@ -481,7 +400,7 @@ export function TopBar() {
 
           <TransitionLink href={profileHref} aria-label="Your profile" className="ml-0.5">
             {user ? (
-              <Avatar src={me.avatar} alt={user.fullName} size={36} />
+              <Avatar src="" alt={user.fullName} size={36} />
             ) : (
               <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-slate-100 text-slate-500 transition-colors duration-150 hover:bg-slate-200">
                 <UserRoundIcon className="h-4.5 w-4.5" strokeWidth={2.2} aria-hidden="true" />

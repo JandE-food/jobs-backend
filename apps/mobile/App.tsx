@@ -305,13 +305,7 @@ type SyncedFeedPost = {
 };
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const envApiUrl = (
-  globalThis as {
-    process?: {
-      env?: Record<string, string | undefined>;
-    };
-  }
-).process?.env?.EXPO_PUBLIC_API_URL;
+const envApiUrl = process.env.EXPO_PUBLIC_API_URL;
 const defaultApiUrl = "https://135.125.184.123.sslip.io/api";
 
 function normalizeApiUrl(url: string) {

@@ -18,11 +18,10 @@ import {
 } from "../icons";
 
 import { useKindredAuth } from "../app/kindred-provider";
-import { AVATARS, me, skillSuggestions, type PortfolioClip } from "../mock";
+import { AVATARS, skillSuggestions, type PortfolioClip } from "../mock";
 import { Avatar, Badge, Button, Card } from "../primitives";
 import { navigateWithTransition } from "../TransitionLink";
 import {
-  availabilitySlots,
   getStoredProfileWorkspace,
   getStoredPersonaMode,
   getStoredResumeWorkspace,
@@ -32,44 +31,6 @@ import {
   saveProfileWorkspace,
   type PersonaMode,
 } from "../workspace-state";
-
-type AvailabilityCell = {
-  dayOfWeek: number;
-  slot: (typeof availabilitySlots)[number];
-  isAvailable: boolean;
-};
-
-const availabilitySlotMeta: Record<
-  (typeof availabilitySlots)[number],
-  { label: string; hours: string }
-> = {
-  morning: {
-    label: "Morning",
-    hours: "8:00 AM - 12:00 PM",
-  },
-  afternoon: {
-    label: "Afternoon",
-    hours: "12:00 PM - 4:00 PM",
-  },
-  evening: {
-    label: "Evening",
-    hours: "4:00 PM - 8:00 PM",
-  },
-  night: {
-    label: "Night",
-    hours: "8:00 PM - 11:00 PM",
-  },
-};
-
-const availabilityDayMeta = [
-  { short: "Mon", full: "Monday" },
-  { short: "Tue", full: "Tuesday" },
-  { short: "Wed", full: "Wednesday" },
-  { short: "Thu", full: "Thursday" },
-  { short: "Fri", full: "Friday" },
-  { short: "Sat", full: "Saturday" },
-  { short: "Sun", full: "Sunday" },
-] as const;
 
 type RewardsLedger = {
   balance: {
@@ -93,21 +54,9 @@ type RewardsLedger = {
   }>;
 };
 
-type AccountViewRole = "professional" | "recruiter";
-
-type AccountSwitchDialogState =
-  | {
-      mode: "switch";
-      targetRole: AccountViewRole;
-    }
-  | {
-      mode: "create";
-      targetRole: AccountViewRole;
-    };
-
 export function ProfilePage() {
   const router = useRouter();
-  const { hydrated, signOut, switchRole, user } = useKindredAuth();
+  const { hydrated, signOut, user } = useKindredAuth();
   const workspaceIdentity = {
     userId: user?.id,
     userFullName: user?.fullName,
@@ -120,12 +69,7 @@ export function ProfilePage() {
   const [statusMessage, setStatusMessage] = useState("");
   const [showSkillInput, setShowSkillInput] = useState(false);
   const [newSkill, setNewSkill] = useState("");
-  const [availability, setAvailability] = useState<AvailabilityCell[]>([]);
-  const [availabilityBusy, setAvailabilityBusy] = useState(false);
   const [rewardsLedger, setRewardsLedger] = useState<RewardsLedger | null>(null);
-  const [accountDialog, setAccountDialog] = useState<AccountSwitchDialogState | null>(null);
-  const [switchPin, setSwitchPin] = useState("");
-  const [switchBusy, setSwitchBusy] = useState(false);
   const [payoutDraft, setPayoutDraft] = useState({
     bankLabel: "",
     accountLast4: "",
@@ -140,40 +84,12 @@ export function ProfilePage() {
   const [avatarSrc, setAvatarSrc] = useState(savedProfile.avatarSrc);
   const [portfolio, setPortfolio] = useState<PortfolioClip[]>(savedProfile.portfolio);
 
-  if (hydrated && !user) {
-    return (
-      <div className="ui-fade-up space-y-6">
-        <section className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-[0_18px_45px_rgba(15,23,42,0.05)] sm:p-8">
-          <div className="mx-auto flex max-w-md flex-col items-center text-center">
-            <div className="grid h-16 w-16 place-items-center rounded-[1.5rem] bg-indigo-50 text-indigo-700 shadow-[0_12px_30px_rgba(79,70,229,0.12)]">
-              <ShieldCheckIcon className="h-7 w-7" aria-hidden="true" />
-            </div>
-            <p className="mt-5 text-xs font-bold uppercase tracking-[0.16em] text-indigo-700">
-              Your space
-            </p>
-            <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-slate-950">
-              Log in to open your profile
-            </h1>
-            <p className="mt-3 text-sm leading-7 text-slate-600">
-              You are browsing signed out, so your personal profile, rewards, and workspace
-              details stay hidden until you log in.
-            </p>
-            <Link
-              href="/login"
-              className="mt-6 inline-flex min-h-11 items-center justify-center rounded-full bg-slate-950 px-5 text-sm font-bold text-white transition-colors hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-            >
-              Log in
-            </Link>
-          </div>
-        </section>
-      </div>
-    );
-  }
-
   const profileName = useMemo(
-    () => profileDraft.fullName.trim() || savedProfile.fullName || user?.fullName || me.name,
+    () => profileDraft.fullName.trim() || savedProfile.fullName || user?.fullName || "Your profile",
     [profileDraft.fullName, savedProfile.fullName, user?.fullName],
   );
+  const displayHeadline = profileDraft.headline.trim() || savedProfile.headline || "Add a headline to introduce yourself.";
+  const displayLocation = profileDraft.location.trim() || savedProfile.location || "Add your location";
   const profileHealthScore = useMemo(
     () =>
       Math.min(
@@ -205,43 +121,8 @@ export function ProfilePage() {
     savePersonaMode(personaMode);
   }, [personaMode]);
 
-  const availableAccountRoles = useMemo<AccountViewRole[]>(
-    () =>
-      Array.from(
-        new Set(
-          (user?.availableRoles?.filter(
-            (role): role is AccountViewRole => role === "professional" || role === "recruiter",
-          ) ?? (user ? ([user.role] as AccountViewRole[]) : [])),
-        ),
-      ),
-    [user],
-  );
-  const activeAccountRole: AccountViewRole = user?.role === "recruiter" ? "recruiter" : "professional";
-  const targetAccountRole: AccountViewRole =
-    activeAccountRole === "recruiter" ? "professional" : "recruiter";
-
   useEffect(() => {
     let active = true;
-
-    authedFetch(`${apiUrl}/workspace/availability`)
-      .then(async (response) => {
-        const payload = await readJsonResponse<{ slots?: AvailabilityCell[]; error?: string }>(
-          response,
-        );
-
-        if (!response.ok) {
-          throw new Error(payload.error ?? "Unable to load availability.");
-        }
-
-        if (active) {
-          setAvailability(payload.slots ?? []);
-        }
-      })
-      .catch(() => {
-        if (active) {
-          setAvailability([]);
-        }
-      });
 
     authedFetch(`${apiUrl}/rewards/ledger`)
       .then(async (response) => {
@@ -266,29 +147,35 @@ export function ProfilePage() {
     };
   }, []);
 
-  const availabilityMap = useMemo(() => {
-    return new Map(
-      availability.map((cell) => [`${cell.dayOfWeek}-${cell.slot}`, cell.isAvailable] as const),
+  if (hydrated && !user) {
+    return (
+      <div className="ui-fade-up space-y-6">
+        <section className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-[0_18px_45px_rgba(15,23,42,0.05)] sm:p-8">
+          <div className="mx-auto flex max-w-md flex-col items-center text-center">
+            <div className="grid h-16 w-16 place-items-center rounded-[1.5rem] bg-indigo-50 text-indigo-700 shadow-[0_12px_30px_rgba(79,70,229,0.12)]">
+              <ShieldCheckIcon className="h-7 w-7" aria-hidden="true" />
+            </div>
+            <p className="mt-5 text-xs font-bold uppercase tracking-[0.16em] text-indigo-700">
+              Your space
+            </p>
+            <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-slate-950">
+              Log in to open your profile
+            </h1>
+            <p className="mt-3 text-sm leading-7 text-slate-600">
+              You are browsing signed out, so your personal profile, rewards, and workspace
+              details stay hidden until you log in.
+            </p>
+            <Link
+              href="/login"
+              className="mt-6 inline-flex min-h-11 items-center justify-center rounded-full bg-slate-950 px-5 text-sm font-bold text-white transition-colors hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+            >
+              Log in
+            </Link>
+          </div>
+        </section>
+      </div>
     );
-  }, [availability]);
-  const availabilityCalendar = useMemo(
-    () =>
-      availabilityDayMeta.map((day, dayIndex) => {
-        const slots = availabilitySlots.map((slot) => ({
-          slot,
-          active: availabilityMap.get(`${dayIndex}-${slot}`) ?? false,
-          ...availabilitySlotMeta[slot],
-        }));
-
-        return {
-          ...day,
-          dayIndex,
-          activeCount: slots.filter((entry) => entry.active).length,
-          slots,
-        };
-      }),
-    [availabilityMap],
-  );
+  }
 
   function handleDraftChange(field: "fullName" | "headline" | "location", value: string) {
     setProfileDraft((current) => ({
@@ -313,9 +200,10 @@ export function ProfilePage() {
 
   function handleSaveProfile() {
     const nextProfile = {
-      fullName: profileDraft.fullName.trim() || savedProfile.fullName || user?.fullName || me.name,
-      headline: profileDraft.headline.trim() || savedProfile.headline || me.headline,
-      location: profileDraft.location.trim() || savedProfile.location || me.location,
+      fullName:
+        profileDraft.fullName.trim() || savedProfile.fullName || user?.fullName || "Your profile",
+      headline: profileDraft.headline.trim() || savedProfile.headline,
+      location: profileDraft.location.trim() || savedProfile.location,
       openToWork: profileDraft.openToWork,
       avatarSrc,
       skills,
@@ -337,59 +225,6 @@ export function ProfilePage() {
     });
     setIsEditing(false);
     setStatusMessage("Profile edits discarded.");
-  }
-
-  function openAccountDialog(targetRole: AccountViewRole) {
-    if (!user) {
-      navigateWithTransition(router, "/login");
-      return;
-    }
-
-    setSwitchPin("");
-    setStatusMessage("");
-    setAccountDialog(
-      availableAccountRoles.includes(targetRole)
-        ? { mode: "switch", targetRole }
-        : { mode: "create", targetRole },
-    );
-  }
-
-  async function handleAccountDialogConfirm() {
-    if (!accountDialog) {
-      return;
-    }
-
-    if (accountDialog.mode === "create") {
-      setAccountDialog(null);
-      try {
-        window.sessionStorage.setItem("bejeli-linked-signup", "1");
-      } catch {
-        // Ignore storage limitations and continue with navigation.
-      }
-      navigateWithTransition(
-        router,
-        `/signup?role=${accountDialog.targetRole}&linkExisting=1`,
-      );
-      return;
-    }
-
-    setSwitchBusy(true);
-    const result = await switchRole(accountDialog.targetRole, switchPin.trim() || undefined);
-    setSwitchBusy(false);
-
-    if (!result.ok) {
-      setStatusMessage(result.message);
-      return;
-    }
-
-    setAccountDialog(null);
-    setSwitchPin("");
-    setStatusMessage(
-      accountDialog.targetRole === "recruiter"
-        ? "Recruiter view enabled."
-        : "Talent view enabled.",
-    );
-    navigateWithTransition(router, accountDialog.targetRole === "recruiter" ? "/recruiter" : "/");
   }
 
   function handleAddSkill() {
@@ -561,54 +396,6 @@ export function ProfilePage() {
     );
   }
 
-  function toggleAvailability(dayOfWeek: number, slot: AvailabilityCell["slot"]) {
-    const key = `${dayOfWeek}-${slot}`;
-    const exists = availability.some(
-      (cell) => cell.dayOfWeek === dayOfWeek && cell.slot === slot,
-    );
-
-    if (exists) {
-      setAvailability((current) =>
-        current.map((cell) =>
-          `${cell.dayOfWeek}-${cell.slot}` === key
-            ? { ...cell, isAvailable: !cell.isAvailable }
-            : cell,
-        ),
-      );
-      return;
-    }
-
-    setAvailability((current) => [...current, { dayOfWeek, slot, isAvailable: true }]);
-  }
-
-  async function saveAvailabilityMatrix() {
-    setAvailabilityBusy(true);
-
-    try {
-      const response = await authedFetch(`${apiUrl}/workspace/availability`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ slots: availability }),
-      });
-      const payload = await readJsonResponse<{ slots?: AvailabilityCell[]; error?: string }>(
-        response,
-      );
-
-      if (!response.ok) {
-        throw new Error(payload.error ?? "Unable to save availability.");
-      }
-
-      setAvailability(payload.slots ?? []);
-      setStatusMessage("Availability matrix updated for instant-book matching.");
-    } catch (error) {
-      setStatusMessage(error instanceof Error ? error.message : "Unable to save availability.");
-    } finally {
-      setAvailabilityBusy(false);
-    }
-  }
-
   async function redeemPoints(kind: "discount" | "cash") {
     if (!rewardsLedger?.balance.availablePoints) {
       setStatusMessage("You need endorsement points before redeeming.");
@@ -626,7 +413,7 @@ export function ProfilePage() {
         body: JSON.stringify({
           kind,
           points,
-          destination: kind === "discount" ? "Subscription discount" : "UK payout request",
+          destination: kind === "discount" ? "Subscription discount" : "Bank payout request",
         }),
       });
       const payload = await readJsonResponse<{ error?: string }>(response);
@@ -703,7 +490,7 @@ export function ProfilePage() {
             <div className="-mt-10 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
               <div className="flex items-end gap-4">
                 <div className="relative">
-                  <Avatar src={avatarSrc} alt={me.name} size={88} ring />
+                  <Avatar src={avatarSrc} alt={profileName} size={88} ring />
                   <label className="absolute -bottom-1 right-0 inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full bg-white px-3 text-xs font-semibold text-slate-700 shadow-[0_10px_25px_rgba(15,23,42,0.12)] ring-1 ring-slate-200 hover:bg-slate-50">
                     <UploadCloudIcon className="h-3.5 w-3.5 text-indigo-700" aria-hidden="true" />
                     Edit photo
@@ -739,19 +526,17 @@ export function ProfilePage() {
                       </Badge>
                     </button>
                   </div>
-                  <p className="mt-1 text-sm leading-relaxed text-slate-700">
-                    {profileDraft.headline}
-                  </p>
+                  <p className="mt-1 text-sm leading-relaxed text-slate-700">{displayHeadline}</p>
                   <div className="mt-3 flex flex-wrap gap-4 text-sm text-slate-600">
                     <p className="flex items-center gap-1.5">
                       <MapPinIcon className="h-4 w-4" aria-hidden="true" />
-                      {profileDraft.location}
+                      {displayLocation}
                     </p>
                     <p className="flex items-center gap-1.5">
                       <BriefcaseIcon className="h-4 w-4" aria-hidden="true" />
                       {resume.years} years of experience
                     </p>
-                    <p>{me.connections} connections</p>
+                    <p>{resume.experience.length} saved roles</p>
                   </div>
                 </div>
               </div>
@@ -804,7 +589,7 @@ export function ProfilePage() {
                 Resume-connected
               </span>
               <span className="inline-flex min-h-11 items-center rounded-full border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700">
-                Recruiter-visible
+                Profile-ready
               </span>
             </div>
           </div>
@@ -822,7 +607,7 @@ export function ProfilePage() {
                 Update your visible profile details
               </h2>
               <p className="mt-2 text-sm leading-6 text-slate-600">
-                Adjust what recruiters and companies see in your website profile hub.
+                Adjust what companies and matches see in your profile.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -881,67 +666,7 @@ export function ProfilePage() {
             </Link>
           </Card>
 
-          <section className="grid gap-4 lg:grid-cols-2">
-            {user?.role !== "admin" ? (
-              <Card className="p-5">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <p className="text-xs font-bold uppercase tracking-[0.12em] text-indigo-700">
-                      Account switch
-                    </p>
-                    <h2 className="mt-2 font-bold text-slate-950">Move between talent and recruiter views</h2>
-                  </div>
-                  <Badge tone="indigo">
-                    {activeAccountRole === "recruiter" ? "Recruiter active" : "Talent active"}
-                  </Badge>
-                </div>
-                <p className="mt-2 text-sm leading-6 text-slate-600">
-                  Keep one email and profile identity, then switch the active view with an optional PIN.
-                </p>
-                <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                  {(["professional", "recruiter"] as AccountViewRole[]).map((role) => {
-                    const selected = activeAccountRole === role;
-                    const enabled = availableAccountRoles.includes(role);
-
-                    return (
-                      <button
-                        key={role}
-                        type="button"
-                        onClick={() => {
-                          if (!selected) {
-                            openAccountDialog(role);
-                          }
-                        }}
-                        className={`min-h-12 rounded-2xl border px-4 py-3 text-left transition-colors ${
-                          selected
-                            ? "border-slate-950 bg-slate-950 text-white"
-                            : "border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-3">
-                          <span className="text-sm font-semibold">
-                            {role === "professional" ? "Talent view" : "Recruiter view"}
-                          </span>
-                          <Badge tone={enabled ? "emerald" : "amber"} className={selected ? "bg-white/15 text-white" : ""}>
-                            {enabled ? (selected ? "Active" : "Ready") : "Create"}
-                          </Badge>
-                        </div>
-                        <p className={`mt-2 text-xs leading-5 ${selected ? "text-white/80" : "text-slate-500"}`}>
-                          {enabled
-                            ? role === "professional"
-                              ? "Open your talent feed, jobs, and profile workspace."
-                              : "Open companies, shortlists, and recruiter controls."
-                            : role === "professional"
-                              ? "Create your talent view with the same email."
-                              : "Create your recruiter view with the same email."}
-                        </p>
-                      </button>
-                    );
-                  })}
-                </div>
-              </Card>
-            ) : null}
-
+          <section className="grid gap-4">
             <Card className="p-5">
               <div className="flex items-center justify-between gap-3">
                 <div>
@@ -952,9 +677,9 @@ export function ProfilePage() {
                 </div>
                 <Badge tone="indigo">{personaMode === "professional" ? "Professional" : "Worker"}</Badge>
               </div>
-              <p className="mt-2 text-sm leading-6 text-slate-600">
-                Switch between long-cycle professional discovery and instant-book worker workflows.
-              </p>
+                  <p className="mt-1 text-sm leading-6 text-slate-600">
+                    Switch between long-cycle professional discovery and faster worker workflows.
+                  </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 {(["professional", "worker"] as PersonaMode[]).map((mode) => (
                   <button
@@ -1067,76 +792,6 @@ export function ProfilePage() {
             </Card>
           </section>
 
-          <section aria-labelledby="availability-title">
-            <Card className="p-5">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <h2 id="availability-title" className="font-bold text-slate-950">
-                    Availability calendar
-                  </h2>
-                  <p className="mt-1 text-sm leading-6 text-slate-600">
-                    Set your weekly calendar so recruiters can see the exact hours you are open each day.
-                  </p>
-                </div>
-                <Button size="sm" onClick={() => void saveAvailabilityMatrix()} disabled={availabilityBusy}>
-                  {availabilityBusy ? "Saving..." : "Save availability"}
-                </Button>
-              </div>
-              <div className="mt-5 rounded-[1.6rem] border border-slate-200 bg-slate-50/70 p-3 sm:p-4">
-                <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-                  {availabilityCalendar.map((day) => (
-                    <div
-                      key={day.short}
-                      className="rounded-[1.5rem] border border-slate-200 bg-white p-4 shadow-[0_10px_30px_rgba(15,23,42,0.04)]"
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <p className="text-xs font-bold uppercase tracking-[0.16em] text-indigo-700">
-                            {day.short}
-                          </p>
-                          <h3 className="mt-1 text-base font-bold text-slate-950">{day.full}</h3>
-                        </div>
-                        <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
-                          {day.activeCount
-                            ? `${day.activeCount} ${day.activeCount === 1 ? "slot" : "slots"}`
-                            : "Off day"}
-                        </span>
-                      </div>
-                      <div className="mt-4 space-y-2.5">
-                        {day.slots.map((slot) => (
-                          <button
-                            key={`${day.dayIndex}-${slot.slot}`}
-                            type="button"
-                            onClick={() => toggleAvailability(day.dayIndex, slot.slot)}
-                            className={`w-full rounded-[1.2rem] border px-3 py-3 text-left transition-colors ${
-                              slot.active
-                                ? "border-emerald-200 bg-emerald-50 text-emerald-900"
-                                : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-                            }`}
-                          >
-                            <div className="flex items-start justify-between gap-3">
-                              <div>
-                                <p className="text-sm font-semibold">{slot.label}</p>
-                                <p className="mt-1 text-xs font-medium text-slate-500">{slot.hours}</p>
-                              </div>
-                              <span
-                                className={`rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em] ${
-                                  slot.active ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-500"
-                                }`}
-                              >
-                                {slot.active ? "Open" : "Off"}
-                              </span>
-                            </div>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </Card>
-          </section>
-
           <section aria-labelledby="portfolio-title">
             <Card className="p-5">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -1212,10 +867,10 @@ export function ProfilePage() {
                     Payout pipeline
                   </h2>
                   <p className="mt-1 text-sm leading-6 text-slate-600">
-                    Save a UK payout route for instant-book settlement and escrow release.
+                    Save a payout route for settlement and reward withdrawals.
                   </p>
                 </div>
-                <Badge tone="emerald">UK routing ready</Badge>
+                <Badge tone="emerald">Bank route ready</Badge>
               </div>
               <div className="mt-4 grid gap-4 md:grid-cols-2">
                 <label className="grid gap-2 text-sm font-semibold text-slate-700">
@@ -1307,21 +962,24 @@ export function ProfilePage() {
               {profileHealthScore}%
             </p>
             <p className="mt-2 text-sm leading-6 text-slate-600">
-              Strong fintech and marketplace signal with an up-to-date skills stack and
-              visible work history.
+              Keep your profile complete so discovery and posting surface stronger signals.
             </p>
           </Card>
           <Card className="p-5">
             <h2 className="font-bold text-slate-950">Highlights</h2>
             <div className="mt-4 space-y-3 text-sm text-slate-700">
               <div className="rounded-2xl bg-slate-50 p-4">
-                {resume.years} years experience across Monzo, Wise, and Paystack.
+                {resume.experience.length
+                  ? `${resume.experience.length} saved roles are ready to support your profile story.`
+                  : "Add experience in Resume Studio to strengthen your profile."}
               </div>
               <div className="rounded-2xl bg-slate-50 p-4">
-                {skills.length} structured skills ready for matching and recruiter search.
+                {skills.length} structured skills ready for matching and discovery.
               </div>
               <div className="rounded-2xl bg-slate-50 p-4">
-                {me.connections} network connections supporting warm introductions.
+                {profileDraft.openToWork
+                  ? "Open-to-work is active so your profile can appear in discovery."
+                  : "Your profile stays private until you turn open-to-work back on."}
               </div>
             </div>
           </Card>
@@ -1344,55 +1002,6 @@ export function ProfilePage() {
           </Card>
         </section>
       </div>
-      {accountDialog ? (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/45 p-4 backdrop-blur-sm sm:items-center">
-          <Card className="w-full max-w-md p-5 sm:p-6">
-            <p className="text-xs font-bold uppercase tracking-[0.12em] text-indigo-700">
-              {accountDialog.mode === "create" ? "Create account view" : "Switch account view"}
-            </p>
-            <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-slate-950">
-              {accountDialog.mode === "create"
-                ? `Create your ${accountDialog.targetRole === "recruiter" ? "recruiter" : "talent"} account view?`
-                : `Switch to ${accountDialog.targetRole === "recruiter" ? "recruiter" : "talent"} view?`}
-            </h2>
-            <p className="mt-3 text-sm leading-6 text-slate-600">
-              {accountDialog.mode === "create"
-                ? `You will keep the same email and identity, then finish a quick ${accountDialog.targetRole === "recruiter" ? "recruiter" : "talent"} setup without creating another password.`
-                : user?.hasSwitchPin
-                  ? "Enter your switch PIN to continue."
-                  : "Your account has no switch PIN yet, so this switch will happen immediately."}
-            </p>
-            {accountDialog.mode === "switch" && user?.hasSwitchPin ? (
-              <div className="mt-4">
-                <label htmlFor="account-switch-pin" className="mb-1.5 block text-sm font-bold text-slate-800">
-                  Switch PIN
-                </label>
-                <input
-                  id="account-switch-pin"
-                  type="password"
-                  inputMode="numeric"
-                  value={switchPin}
-                  onChange={(event) => setSwitchPin(event.target.value)}
-                  className="min-h-12 w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 text-base text-slate-900 outline-none transition-colors focus:border-indigo-500 focus:bg-white"
-                  placeholder="Enter your PIN"
-                />
-              </div>
-            ) : null}
-            <div className="mt-6 flex gap-3">
-              <Button variant="outline" className="flex-1" onClick={() => setAccountDialog(null)}>
-                Cancel
-              </Button>
-              <Button className="flex-1" onClick={() => void handleAccountDialogConfirm()} disabled={switchBusy}>
-                {switchBusy
-                  ? "Switching..."
-                  : accountDialog.mode === "create"
-                    ? "Continue"
-                    : "Switch view"}
-              </Button>
-            </div>
-          </Card>
-        </div>
-      ) : null}
     </div>
   );
 }

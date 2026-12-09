@@ -1,5 +1,11 @@
+import { Suspense } from "react";
+
 import { JobsPage } from "@/components/kindred/pages/JobsPage";
 
 export default function Jobs() {
-  return <JobsPage />;
+  return (
+    <Suspense fallback={null}>
+      <JobsPage />
+    </Suspense>
+  );
 }

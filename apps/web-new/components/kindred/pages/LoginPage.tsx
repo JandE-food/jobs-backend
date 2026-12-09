@@ -63,11 +63,7 @@ export function LoginPage() {
         token: payload.token,
         user: payload.user,
       });
-      router.push(
-        payload.user.role === "recruiter" || payload.user.role === "admin"
-          ? "/recruiter"
-          : "/",
-      );
+      router.push("/");
     } catch (caughtError) {
       setError(
         caughtError instanceof Error
@@ -91,7 +87,7 @@ export function LoginPage() {
           Step back into your BEJELI world
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-slate-600">
-          Pick up your feed, profile momentum, and recruiter connections right where you left them.
+          Pick up your feed, profile momentum, and onboarding progress right where you left them.
         </p>
         <form className="mt-6 space-y-4" onSubmit={handleSubmit} noValidate>
           {error ? (
@@ -126,19 +122,9 @@ export function LoginPage() {
           </div>
 
           <div>
-            <div className="mb-1.5 flex items-center justify-between gap-3">
-              <label htmlFor="login-password" className="text-sm font-bold text-slate-800">
-                Password
-              </label>
-              <button
-                type="button"
-                disabled={busy}
-                className="min-h-11 rounded-lg px-1 text-sm font-bold text-indigo-800 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-                onClick={() => setError("Password reset is not live yet. Use the password you created for your BEJELI profile.")}
-              >
-                Forgot password?
-              </button>
-            </div>
+            <label htmlFor="login-password" className="mb-1.5 block text-sm font-bold text-slate-800">
+              Password
+            </label>
             <div className="relative">
               <LockKeyholeIcon
                 className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500"
@@ -171,20 +157,6 @@ export function LoginPage() {
             {busy ? "Signing in..." : "Sign in"}
           </Button>
         </form>
-
-        <div className="my-5 flex items-center gap-3" aria-hidden="true">
-          <span className="h-px flex-1 bg-slate-200" />
-          <span className="text-xs font-medium text-slate-500">or</span>
-          <span className="h-px flex-1 bg-slate-200" />
-        </div>
-
-        <Button
-          variant="outline"
-          className="w-full"
-          disabled
-        >
-          Google sign-in drops soon
-        </Button>
 
         <p className="mt-6 text-center text-sm text-slate-600">
           New here?{" "}

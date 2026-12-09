@@ -1,5 +1,11 @@
+import { Suspense } from "react";
+
 import { RecruiterCandidatesPage } from "@/components/kindred/pages/RecruiterCandidatesPage";
 
 export default function RecruiterCandidatesRoute() {
-  return <RecruiterCandidatesPage />;
+  return (
+    <Suspense fallback={null}>
+      <RecruiterCandidatesPage />
+    </Suspense>
+  );
 }

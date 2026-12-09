@@ -216,7 +216,7 @@ export function CompanyDirectoryPage() {
             </p>
             <div className="mt-4 space-y-3">
               <div className="rounded-[1.25rem] bg-slate-50 p-4">
-                <p className="text-sm font-bold text-slate-950">UK data zones</p>
+                <p className="text-sm font-bold text-slate-950">Live platform data</p>
                 <p className="mt-1 text-sm text-slate-600">Shared with the same live BEJELI backend.</p>
               </div>
               <div className="rounded-[1.25rem] bg-slate-50 p-4">

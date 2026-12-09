@@ -1025,7 +1025,7 @@ export function RecruiterDashboardPage() {
             <div className="space-y-2 px-1 text-sm text-slate-500">
               <p className="flex items-center gap-2 font-semibold text-emerald-700">
                 <ShieldCheckIcon className="h-4 w-4" aria-hidden="true" />
-                Data stored in UK data zones
+                Live recruiter workspace
               </p>
               <div className="flex flex-wrap gap-3 text-xs">
                 <span>About</span>

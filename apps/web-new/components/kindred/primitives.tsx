@@ -100,6 +100,30 @@ export function Avatar({
   size?: number;
   ring?: boolean;
 }) {
+  const initials =
+    alt
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() ?? "")
+      .join("") || "B";
+
+  if (!src) {
+    return (
+      <div
+        role="img"
+        aria-label={alt}
+        style={{ width: size, height: size }}
+        className={cn(
+          "grid shrink-0 place-items-center rounded-full bg-slate-200 text-sm font-bold text-slate-700",
+          ring && "ring-2 ring-white",
+        )}
+      >
+        {initials}
+      </div>
+    );
+  }
+
   return (
     <img
       src={src}

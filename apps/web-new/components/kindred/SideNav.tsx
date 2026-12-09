@@ -4,20 +4,16 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BellIcon,
-  BookmarkIcon,
   BriefcaseBusinessIcon,
   ClapperboardIcon,
   FileTextIcon,
-  LayoutDashboardIcon,
   SettingsIcon,
   UserIcon,
   UsersIcon,
-  Building2Icon,
 } from "lucide-react";
 
 import { useKindredAuth } from "./app/kindred-provider";
 import { Avatar, cn } from "./primitives";
-import { me } from "./mock";
 
 type NavItem = {
   href: string;
@@ -34,7 +30,7 @@ function buildProfileHandle(fullName?: string, email?: string) {
     return `@${emailHandle.toLowerCase().replace(/[^a-z0-9._-]+/g, "")}`;
   }
 
-  const nameHandle = (fullName ?? me.name)
+  const nameHandle = (fullName ?? "bejeliuser")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "");
 
@@ -51,20 +47,6 @@ const talentPrimary: NavItem[] = [
 const talentSecondary: NavItem[] = [
   { href: "/resume", label: "Resume Studio", icon: FileTextIcon },
   { href: "/profile", label: "Profile", icon: UserIcon },
-  { href: "/settings/privacy", label: "Settings", icon: SettingsIcon },
-];
-
-const recruiterPrimary: NavItem[] = [
-  { href: "/recruiter", label: "Feed", icon: ClapperboardIcon },
-  { href: "/recruiter/companies", label: "Companies", icon: Building2Icon },
-  { href: "/recruiter/shortlists", label: "Shortlists", icon: BookmarkIcon, startsWith: true },
-  { href: "/profile", label: "You", icon: UserIcon },
-];
-
-const recruiterSecondary: NavItem[] = [
-  { href: "/recruiter/home", label: "Home", icon: LayoutDashboardIcon },
-  { href: "/recruiter/candidates", label: "Candidate search", icon: UsersIcon, startsWith: true },
-  { href: "/notifications", label: "Activity", icon: BellIcon, badge: 3 },
   { href: "/settings/privacy", label: "Settings", icon: SettingsIcon },
 ];
 
@@ -96,10 +78,9 @@ function NavItemRow({ item }: { item: NavItem }) {
 
 export function SideNav() {
   const { user } = useKindredAuth();
-  const recruiterMode = user?.role === "recruiter" || user?.role === "admin";
-  const primary = recruiterMode ? recruiterPrimary : talentPrimary;
-  const secondary = recruiterMode ? recruiterSecondary : talentSecondary;
-  const displayName = user?.fullName ?? me.name;
+  const primary = talentPrimary;
+  const secondary = talentSecondary;
+  const displayName = user?.fullName?.trim() || "Your profile";
   const profileHandle = buildProfileHandle(displayName, user?.email);
 
   return (
@@ -116,29 +97,19 @@ export function SideNav() {
 
       <div className="mt-6 rounded-2xl border border-line bg-white p-4 shadow-card">
         <div className="flex items-center gap-3">
-          <Avatar src={me.avatar} alt={displayName} size={40} />
+          <Avatar src="" alt={displayName} size={40} />
           <div className="min-w-0">
             <p className="truncate text-sm font-extrabold text-ink">{displayName}</p>
             <p className="truncate text-xs text-ink-mute">{profileHandle}</p>
           </div>
         </div>
-        <dl className="mt-4 grid grid-cols-3 gap-1 text-center">
-          {[
-            ["842", "Network"],
-            ["12", recruiterMode ? "Queued" : "Applied"],
-            ["94%", "Match"],
-          ].map(([value, label]) => (
-            <div key={label}>
-              <dt className="sr-only">{label}</dt>
-              <dd className="text-sm font-extrabold text-ink">{value}</dd>
-              <p className="text-[11px] text-ink-mute">{label}</p>
-            </div>
-          ))}
-        </dl>
+        <p className="mt-4 text-sm leading-6 text-ink-mute">
+          Complete your profile, resume, and discovery settings to start onboarding with stronger matches.
+        </p>
       </div>
 
       <p className="mt-6 px-3 text-[11px] leading-relaxed text-ink-faint">
-        BEJELI · UK data zones · <span className="whitespace-nowrap">© 2026</span>
+        BEJELI · <span className="whitespace-nowrap">© 2026</span>
       </p>
     </nav>
   );

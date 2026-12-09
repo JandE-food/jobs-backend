@@ -72,10 +72,10 @@ export function PrivacyActions() {
   return (
     <div className="stack-gap">
       <div className="content-card">
-        <h2>GDPR controls</h2>
+        <h2>Privacy controls</h2>
         <p className="muted-copy">
-          These controls use your signed-in session. Admin deletion is no longer
-          exposed in the public web.
+          These controls use your signed-in session so you can manage deletion and
+          export requests directly from your account.
         </p>
         <div className="button-row">
           <button

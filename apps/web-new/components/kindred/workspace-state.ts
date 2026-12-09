@@ -1,6 +1,6 @@
 "use client";
 
-import { me, parsedResume, portfolioClips, type PortfolioClip } from "./mock";
+import { parsedResume, type PortfolioClip } from "./mock";
 
 export const feedStorageKey = "kindred-social-feed";
 const profileStorageKey = "kindred-profile-workspace";
@@ -168,7 +168,7 @@ function getWorkspaceStorageKey(baseKey: string, userId?: number) {
 
 function getPreferredFullName(userFullName?: string) {
   const trimmed = userFullName?.trim();
-  return trimmed ? trimmed : me.name;
+  return trimmed ? trimmed : "";
 }
 
 function toResumeFileName(fullName: string) {
@@ -182,21 +182,23 @@ function toResumeFileName(fullName: string) {
 
 function getDefaultResumeWorkspace(identity: WorkspaceIdentity = {}): ResumeWorkspace {
   const fullName = getPreferredFullName(identity.userFullName);
-  const email = identity.userEmail?.trim() || parsedResume.email;
+  const email = identity.userEmail?.trim() || "";
 
   return {
-    ...parsedResume,
     name: fullName,
     email,
+    phone: "",
+    location: "",
+    headline: "",
+    years: 0,
+    skills: [],
+    experience: [],
+    education: [],
     fileName: toResumeFileName(fullName),
-    parsedAtLabel: "Ready for review",
-    confidence: 92,
-    preferredRoles: [
-      "Lead Product Designer",
-      "Senior Product Designer",
-      "Design Lead, Payments",
-    ],
-    availabilityNote: "Open to senior product design roles across UK and EU-friendly teams.",
+    parsedAtLabel: "No CV uploaded",
+    confidence: 0,
+    preferredRoles: [],
+    availabilityNote: "",
   };
 }
 
@@ -234,12 +236,11 @@ function readLegacyResumeWorkspace(identity: WorkspaceIdentity) {
 
   const preferredName = getPreferredFullName(identity.userFullName);
   const nameMatches =
-    !legacy.name || legacy.name.trim() === preferredName || legacy.name.trim() === me.name;
+    !preferredName || !legacy.name || legacy.name.trim() === preferredName;
   const emailMatches =
     !identity.userEmail ||
     !legacy.email ||
-    legacy.email.trim() === identity.userEmail.trim() ||
-    legacy.email.trim() === parsedResume.email;
+    legacy.email.trim() === identity.userEmail.trim();
 
   if (!nameMatches && !emailMatches) {
     return null;
@@ -249,7 +250,7 @@ function readLegacyResumeWorkspace(identity: WorkspaceIdentity) {
     ...getDefaultResumeWorkspace(identity),
     ...legacy,
     name: preferredName,
-    email: identity.userEmail?.trim() || legacy.email || parsedResume.email,
+    email: identity.userEmail?.trim() || legacy.email || "",
     fileName: toResumeFileName(preferredName),
   };
 }
@@ -272,12 +273,12 @@ export function saveResumeWorkspace(value: ResumeWorkspace, userId?: number) {
 export function getDefaultProfileWorkspace(identity: WorkspaceIdentity = {}): ProfileWorkspace {
   return {
     fullName: getPreferredFullName(identity.userFullName),
-    headline: parsedResume.headline,
-    location: parsedResume.location,
+    headline: "",
+    location: "",
     openToWork: true,
-    avatarSrc: me.avatar,
-    skills: parsedResume.skills,
-    portfolio: portfolioClips,
+    avatarSrc: "",
+    skills: [],
+    portfolio: [],
   };
 }
 
@@ -291,7 +292,7 @@ function readLegacyProfileWorkspace(identity: WorkspaceIdentity) {
   const preferredName = getPreferredFullName(identity.userFullName);
   const legacyName = legacy.fullName?.trim();
 
-  if (legacyName && legacyName !== preferredName && legacyName !== me.name) {
+  if (legacyName && preferredName && legacyName !== preferredName) {
     return null;
   }
 
@@ -328,21 +329,21 @@ export function savePersonaMode(value: PersonaMode) {
 export function getDefaultTalentDiscoverySettings(): TalentDiscoverySettings {
   return {
     feedMode: "For You",
-    preferredSectors: ["Technology", "Finance"],
-    preferredRoles: ["Product", "Design"],
-    locationMode: "Same Country",
-    searchLocation: "Lagos, Nigeria",
+    preferredSectors: [],
+    preferredRoles: [],
+    locationMode: "Anywhere",
+    searchLocation: "",
     maxDistanceKm: 120,
-    workModels: ["Remote", "Hybrid", "On-site"],
-    employmentTypes: ["Full-time", "Contract"],
+    workModels: [],
+    employmentTypes: [],
     salaryMin: 0,
     salaryMax: 300000,
-    experienceLevels: ["Entry", "Junior", "Mid"],
+    experienceLevels: [],
     verifiedCompaniesOnly: false,
     verifiedRecruitersOnly: false,
-    freshnessWindow: "Last 7 days",
-    benefitPreferences: ["Flexible Hours", "Training"],
-    companySize: ["Startup", "Mid-size"],
+    freshnessWindow: "Any time",
+    benefitPreferences: [],
+    companySize: [],
     allowNearMatches: true,
     expandDistanceIfLowSupply: true,
     expandSalaryIfLowSupply: false,
@@ -367,15 +368,15 @@ export function saveTalentDiscoverySettings(value: TalentDiscoverySettings, user
 export function getDefaultRecruiterDiscoverySettings(): RecruiterDiscoverySettings {
   return {
     feedMode: "For You",
-    targetRoles: ["Frontend Engineer", "Product Designer"],
-    requiredSkills: ["React", "Figma"],
-    experienceMinYears: 2,
-    experienceLevels: ["Junior", "Mid"],
-    availabilityStatus: ["Immediate", "Open to Offers"],
-    locationMode: "Same Country",
-    searchLocation: "Lagos, Nigeria",
+    targetRoles: [],
+    requiredSkills: [],
+    experienceMinYears: 0,
+    experienceLevels: [],
+    availabilityStatus: [],
+    locationMode: "Anywhere",
+    searchLocation: "",
     maxDistanceKm: 120,
-    workModelFit: ["Remote-ready", "Hybrid-ready", "On-site ready"],
+    workModelFit: [],
     compensationMin: 0,
     compensationMax: 350000,
     rightToWorkStatus: ["Any"],
@@ -383,7 +384,7 @@ export function getDefaultRecruiterDiscoverySettings(): RecruiterDiscoverySettin
     profileCompletenessMin: 60,
     mustHaveVideo: false,
     mustHaveCv: false,
-    activityWindow: "Last 7 days",
+    activityWindow: "Any time",
     allowAdjacentCandidates: true,
     expandDistanceIfLowSupply: true,
     expandExperienceIfLowSupply: false,

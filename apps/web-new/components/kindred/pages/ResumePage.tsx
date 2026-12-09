@@ -438,9 +438,6 @@ export function ResumePage() {
                       <FileTextIcon className="h-4 w-4" aria-hidden="true" />
                       Choose a file
                     </Button>
-                    <Button variant="outline" onClick={() => start()}>
-                      Try a sample CV
-                    </Button>
                   </div>
                   <div className="mt-6 rounded-2xl bg-slate-50 p-4 text-left text-sm leading-6 text-slate-700">
                     Upload your current CV to hydrate contact data, structured skills,

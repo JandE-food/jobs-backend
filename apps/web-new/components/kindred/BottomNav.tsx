@@ -2,28 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BellIcon, BookmarkIcon, BriefcaseBusinessIcon, Building2Icon, ClapperboardIcon, UserIcon } from "lucide-react";
+import { BellIcon, BriefcaseBusinessIcon, ClapperboardIcon, UserIcon } from "lucide-react";
 
-import { useKindredAuth } from "./app/kindred-provider";
 import { cn } from "./primitives";
 
 export function BottomNav() {
   const pathname = usePathname();
-  const { user } = useKindredAuth();
-  const recruiterMode = user?.role === "recruiter" || user?.role === "admin";
-  const items = recruiterMode
-    ? [
-        { href: "/recruiter", label: "Feed", icon: ClapperboardIcon },
-        { href: "/recruiter/companies", label: "Companies", icon: Building2Icon },
-        { href: "/recruiter/shortlists", label: "Shortlists", icon: BookmarkIcon, startsWith: true },
-        { href: "/profile", label: "You", icon: UserIcon },
-      ]
-    : [
-        { href: "/", label: "Feed", icon: ClapperboardIcon },
-        { href: "/jobs", label: "Jobs", icon: BriefcaseBusinessIcon },
-        { href: "/notifications", label: "Activity", icon: BellIcon },
-        { href: "/profile", label: "You", icon: UserIcon },
-      ];
+  const items = [
+    { href: "/", label: "Feed", icon: ClapperboardIcon },
+    { href: "/jobs", label: "Jobs", icon: BriefcaseBusinessIcon },
+    { href: "/notifications", label: "Activity", icon: BellIcon },
+    { href: "/profile", label: "You", icon: UserIcon },
+  ];
 
   return (
     <nav

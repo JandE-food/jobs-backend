@@ -4,7 +4,7 @@ import type { CSSProperties, ReactNode } from "react";
 
 import { usePathname } from "next/navigation";
 
-import { BriefcaseBusinessIcon, ShieldCheckIcon } from "./icons";
+import { BriefcaseBusinessIcon } from "./icons";
 import { TransitionLink } from "./TransitionLink";
 
 const authHeroLines = [
@@ -34,9 +34,8 @@ export function AuthLayout({ children }: { children: ReactNode }) {
               BEJELI
             </span>
           </TransitionLink>
-          <span className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-emerald-50 px-4 text-xs font-semibold text-emerald-700">
-            <ShieldCheckIcon className="h-4 w-4 text-emerald-700" aria-hidden="true" />
-            UK data protected
+          <span className="inline-flex min-h-11 items-center rounded-full bg-slate-100 px-4 text-xs font-semibold text-slate-600">
+            Account onboarding
           </span>
         </header>
 
@@ -106,7 +105,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         </div>
 
         <p className="pb-2 text-center text-xs leading-relaxed text-slate-500">
-          Your profile data is encrypted and stored in UK data zones.
+          Finish your account setup to unlock your profile, discovery, and posting tools.
         </p>
       </div>
     </main>
