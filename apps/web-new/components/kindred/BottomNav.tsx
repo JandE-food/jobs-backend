@@ -21,10 +21,8 @@ export function BottomNav() {
       className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 backdrop-blur lg:hidden"
     >
       <div className="mx-auto flex max-w-md items-stretch">
-        {items.map(({ href, label, icon: Icon, startsWith }) => {
-          const isActive = startsWith
-            ? pathname === href || pathname.startsWith(`${href}/`)
-            : pathname === href;
+        {items.map(({ href, label, icon: Icon }) => {
+          const isActive = pathname === href;
 
           return (
             <Link
