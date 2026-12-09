@@ -306,8 +306,7 @@ export async function initializeDatabase() {
       (3, 'james.whitfield@example.com', 'professional', '["professional"]'::jsonb, 'James Whitfield', $3, NOW()),
       (4, 'priya.nair@example.com', 'professional', '["professional"]'::jsonb, 'Priya Nair', $3, NOW()),
       (5, 'samuel.okafor@example.com', 'professional', '["professional"]'::jsonb, 'Samuel Okafor', $3, NOW()),
-      (6, 'martha.adeyemi@example.com', 'professional', '["professional"]'::jsonb, 'Martha Adeyemi', $3, NOW()),
-      ($4, $5, 'admin', '["admin"]'::jsonb, 'BEJELI Admin', $3, NOW())
+      (6, 'martha.adeyemi@example.com', 'professional', '["professional"]'::jsonb, 'Martha Adeyemi', $3, NOW())
      ON CONFLICT (id) DO UPDATE SET
       email = EXCLUDED.email,
       role = EXCLUDED.role,
@@ -315,7 +314,16 @@ export async function initializeDatabase() {
       full_name = EXCLUDED.full_name,
       password_hash = EXCLUDED.password_hash,
       email_verified_at = EXCLUDED.email_verified_at`,
-    [demoUserId, demoUserEmail, seedPasswordHash, adminUserId, adminUserEmail],
+    [demoUserId, demoUserEmail, seedPasswordHash],
+  );
+
+  // Existing admin accounts may have a different ID; never rewrite their credentials.
+  await pool.query(
+    `INSERT INTO users (id, email, role, enabled_roles, full_name, password_hash, email_verified_at)
+     SELECT $1, LOWER($2), 'admin', '["admin"]'::jsonb, 'BEJELI Admin', $3, NOW()
+     WHERE NOT EXISTS (SELECT 1 FROM users WHERE LOWER(email) = LOWER($2))
+     ON CONFLICT DO NOTHING`,
+    [adminUserId, adminUserEmail, seedPasswordHash],
   );
 
   await pool.query(
