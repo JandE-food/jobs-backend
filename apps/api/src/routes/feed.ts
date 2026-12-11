@@ -97,6 +97,22 @@ function normalizeSharedFeedPost(
 }
 
 export async function registerFeedRoutes(app: FastifyInstance) {
+  app.get("/feed/posts/network", async (request, reply) => {
+    if (!(await requireUser(request, reply))) return;
+
+    const result = await pool.query<{ payload: SharedFeedPost; author_id: string }>(
+      `SELECT p.payload, p.user_id::text AS author_id
+       FROM social_posts p
+       JOIN users u ON u.id = p.user_id
+       WHERE u.deleted_at IS NULL
+       ORDER BY p.created_at DESC, p.id DESC`,
+    );
+
+    return reply.header("Cache-Control", "private, no-store").send({
+      posts: result.rows.map(({ payload, author_id }) => ({ ...payload, authorId: author_id })),
+    });
+  });
+
   app.get("/feed/posts", async (request, reply) => {
     const user = await requireUser(request, reply);
 
@@ -162,9 +178,11 @@ export async function registerFeedRoutes(app: FastifyInstance) {
       [nextPost.id, user.id, JSON.stringify(nextPost), nextPost.createdAt, nextPost.updatedAt],
     );
 
-    reply.send({
-      post: result.rows[0]?.payload ?? nextPost,
-    });
+    if (!result.rows[0]) {
+      return reply.code(409).send({ error: "Conflict", message: "Post id already in use." });
+    }
+
+    reply.send({ post: result.rows[0].payload });
   });
 
   app.delete("/feed/posts/:postId", async (request, reply) => {

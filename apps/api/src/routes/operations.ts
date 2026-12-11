@@ -1,4 +1,5 @@
 import { FastifyInstance } from "fastify";
+import { registerShiftAvailability } from "./shift-availability.js";
 
 import {
   createEndorsement,
@@ -87,6 +88,7 @@ type CaseBody = {
 };
 
 export async function registerOperationsRoutes(app: FastifyInstance) {
+  registerShiftAvailability(app);
   app.get("/admin/audit/logs", async (request, reply) => {
     const admin = await requireRole(request, reply, ["admin"]);
 

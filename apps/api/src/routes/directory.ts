@@ -1,8 +1,10 @@
 import { FastifyInstance } from "fastify";
 
 import { getCompanyBySlug, listCompanies, listJobs } from "../lib/recruiter.js";
+import { jobsRoutes } from "./jobs.js";
 
 export async function registerDirectoryRoutes(app: FastifyInstance) {
+  void app.register(jobsRoutes, { prefix: "/job-board" });
   app.get("/companies", async () => {
     return {
       companies: await listCompanies(),
@@ -20,13 +22,13 @@ export async function registerDirectoryRoutes(app: FastifyInstance) {
     }
 
     return {
-      company,
+      company: { ...company, jobs: company.jobs.filter((job: { status: string }) => job.status === "published") },
     };
   });
 
   app.get("/jobs", async () => {
     return {
-      jobs: await listJobs(),
+      jobs: (await listJobs()).filter((job) => job.status === "published"),
     };
   });
 }
