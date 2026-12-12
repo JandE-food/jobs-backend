@@ -9,10 +9,9 @@ import { useKindredAuth } from "../app/kindred-provider";
 import {
   ImageIcon,
   SparklesIcon,
-  UploadCloudIcon,
   VideoIcon,
 } from "../icons";
-import { Avatar, Badge, Button, Card } from "../primitives";
+import { Avatar, Button, Card } from "../primitives";
 import {
   getStoredProfileWorkspace,
   getStoredResumeWorkspace,
@@ -155,7 +154,7 @@ export function TalentPostComposerPage() {
   const router = useRouter();
   const imageInputRef = useRef<HTMLInputElement | null>(null);
   const videoInputRef = useRef<HTMLInputElement | null>(null);
-  const { token, user } = useKindredAuth();
+  const { token, user, hydrated } = useKindredAuth();
   const profile = useMemo(
     () =>
       getStoredProfileWorkspace({
@@ -179,6 +178,7 @@ export function TalentPostComposerPage() {
   const [media, setMedia] = useState<ComposerMedia[]>([]);
   const [statusMessage, setStatusMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [preparing, setPreparing] = useState(false);
   const [billingSummary, setBillingSummary] = useState<BillingSummary | null>(null);
   const [subscriptionPrompt, setSubscriptionPrompt] = useState<SubscriptionPrompt | null>(null);
   const channel: FeedMode = "Work";
@@ -245,6 +245,7 @@ export function TalentPostComposerPage() {
       return;
     }
 
+    setPreparing(true);
     setStatusMessage("Preparing media...");
 
     try {
@@ -262,6 +263,8 @@ export function TalentPostComposerPage() {
       setStatusMessage(`${nextMedia.length} ${mediaType === "image" ? "image" : "video"} item(s) ready.`);
     } catch (error) {
       setStatusMessage(error instanceof Error ? error.message : "Unable to prepare your media.");
+    } finally {
+      setPreparing(false);
     }
   }
 
@@ -279,17 +282,10 @@ export function TalentPostComposerPage() {
     }
 
     const nextPost: SyncedFeedPost = {
-      id: `post-${Date.now()}`,
+      id: `post-${crypto.randomUUID()}`,
       channel,
-      body: normalized || "Shared a media update.",
-      tags:
-        channel === "Showcase"
-          ? ["Portfolio", media.length ? "Media update" : "Creator post"]
-          : channel === "Local"
-            ? ["Local talent", "Availability"]
-            : media.length
-              ? ["Media update", "Work graph"]
-              : ["New post", "Work graph"],
+      body: normalized,
+      tags: [],
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       edited: false,
@@ -319,40 +315,24 @@ export function TalentPostComposerPage() {
     }
   }
 
-  return (
-    <div className="mx-auto max-w-5xl space-y-6 py-5">
-      <section className="rounded-[2rem] border border-slate-200/90 bg-white/95 p-6 shadow-[0_18px_45px_rgba(15,23,42,0.05)]">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-3xl">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-indigo-700">
-              Create a post
-            </p>
-            <h1 className="mt-2 font-display text-4xl font-bold tracking-tight text-slate-950">
-              Publish to your feed from a dedicated page
-            </h1>
-            <p className="mt-3 text-sm leading-7 text-slate-600">
-              Draft a work update, upload media, and post straight back into the shared talent feed.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <Link
-              href="/"
-              className="inline-flex min-h-11 items-center justify-center rounded-full border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-50"
-            >
-              Back to feed
-            </Link>
-            <Link
-              href="/profile"
-              className="inline-flex min-h-11 items-center justify-center rounded-full border border-slate-300 bg-slate-50 px-4 text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-100"
-            >
-              Profile
-            </Link>
-          </div>
-        </div>
-      </section>
+  if (!hydrated) return <p role="status">Loading composer...</p>;
+  if (!user || !token) return (
+    <Card className="mx-auto max-w-lg p-6">
+      <h1 className="text-xl font-bold">New post</h1>
+      <p className="mt-2"><Link href="/login" className="font-semibold text-brand-700 underline">Sign in</Link> to share with the feed.</p>
+    </Card>
+  );
 
-      <section className="grid gap-4 xl:grid-cols-[1.05fr,0.95fr]">
-        <Card className="p-6">
+  return (
+    <div className="mx-auto w-full max-w-xl py-3">
+        <Card className="p-4 sm:p-6">
+          <header className="mb-5 flex items-center justify-between gap-3 border-b border-line pb-3">
+            <Link href="/" className="text-sm text-ink-mute hover:underline">Cancel</Link>
+            <h1 className="text-lg font-bold text-ink">New post</h1>
+            <Button onClick={() => void handlePublish()} disabled={busy || preparing || (!body.trim() && !media.length)}>
+              {busy ? "Posting..." : "Post"}
+            </Button>
+          </header>
           <div className="flex items-start gap-3">
             <Avatar src={author.avatar} alt={author.name} size={48} />
             <div className="min-w-0 flex-1">
@@ -360,28 +340,28 @@ export function TalentPostComposerPage() {
                 <div>
                   <p className="text-sm font-semibold text-slate-900">{author.name}</p>
                   <p className="text-xs font-medium uppercase tracking-[0.14em] text-slate-500">
-                    Post to your feed
+                    Shared feed
                   </p>
                 </div>
-                <Badge tone="indigo">Creator mode</Badge>
               </div>
+            </div>
+          </div>
               <textarea
+                aria-label="Post text"
+                disabled={busy}
                 value={body}
                 onChange={(event) => setBody(event.target.value)}
                 rows={5}
-                placeholder="Share an update, a role, or a win..."
-                className="mt-3 min-h-32 w-full resize-none rounded-[1.5rem] border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-7 text-slate-700 outline-none transition-colors placeholder:text-slate-500 focus:border-slate-300 focus:bg-white"
+                placeholder="What's happening at work?"
+                className="mt-4 min-h-32 w-full resize-y rounded-lg bg-white px-2 py-2 text-lg leading-relaxed text-ink placeholder:text-ink-mute focus-visible:outline-brand-500"
               />
-            </div>
-          </div>
-
-          <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
+          <fieldset disabled={busy || preparing} aria-label="Post tools" className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
             <button
               type="button"
               onClick={() => imageInputRef.current?.click()}
               className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50"
             >
-              <ImageIcon className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+              <ImageIcon className="h-4 w-4 text-brand-700" aria-hidden="true" />
               Photos
             </button>
             <button
@@ -400,7 +380,7 @@ export function TalentPostComposerPage() {
               <SparklesIcon className="h-4 w-4" aria-hidden="true" />
               AI draft
             </button>
-          </div>
+          </fieldset>
 
           <input
             ref={imageInputRef}
@@ -445,60 +425,10 @@ export function TalentPostComposerPage() {
             </div>
           ) : null}
 
-          <div className="mt-5 flex flex-wrap gap-3">
-            <Button onClick={() => void handlePublish()} disabled={busy}>
-              <UploadCloudIcon className="h-4 w-4" aria-hidden="true" />
-              {busy ? "Publishing..." : "Post update"}
-            </Button>
-          </div>
-
           {statusMessage ? (
-            <p className="mt-4 text-sm font-semibold text-indigo-800">{statusMessage}</p>
+            <p role="status" className="mt-4 text-sm text-brand-800">{statusMessage}</p>
           ) : null}
         </Card>
-
-        <Card className="p-6">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-indigo-700">
-            Preview
-          </p>
-          <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-slate-950">
-            Your feed post
-          </h2>
-          <div className="mt-5 rounded-[1.75rem] border border-slate-200 bg-slate-50 p-5">
-            <div className="flex items-center gap-3">
-              <Avatar src={author.avatar} alt={author.name} size={44} />
-              <div>
-                <p className="font-bold text-slate-950">{author.name}</p>
-                <p className="text-sm text-slate-600">{author.title}</p>
-              </div>
-            </div>
-            <p className="mt-4 text-sm leading-7 text-slate-700">
-              {body.trim() || "Your post preview appears here as you type."}
-            </p>
-            {media.length ? (
-              <div className="mt-4 grid gap-3">
-                {media.slice(0, 2).map((item) =>
-                  item.type === "image" ? (
-                    <img
-                      key={item.id}
-                      src={item.src}
-                      alt={item.alt}
-                      className="h-52 w-full rounded-[1.35rem] object-cover"
-                    />
-                  ) : (
-                    <video
-                      key={item.id}
-                      src={item.src}
-                      controls
-                      className="h-52 w-full rounded-[1.35rem] object-cover"
-                    />
-                  ),
-                )}
-              </div>
-            ) : null}
-          </div>
-        </Card>
-      </section>
       {subscriptionPrompt ? (
         <SubscriptionPromptModal prompt={subscriptionPrompt} onClose={() => setSubscriptionPrompt(null)} />
       ) : null}

@@ -9,7 +9,6 @@ import {
   ArrowRightIcon,
   CheckIcon,
   MapPinIcon,
-  ShieldCheckIcon,
   SlidersHorizontalIcon,
 } from "../icons";
 import { Button, Card, cn } from "../primitives";
@@ -580,9 +579,9 @@ function SettingsScaffold({
   children: React.ReactNode;
 }) {
   return (
-    <div className="mx-auto min-h-[calc(100vh-5rem)] max-w-4xl px-0 pb-28 sm:px-4 sm:py-5">
-      <section className="overflow-hidden border-y border-slate-200/80 bg-slate-100/95 shadow-[0_24px_60px_rgba(15,23,42,0.08)] sm:rounded-[2rem] sm:border">
-        <div className="sticky top-0 z-20 border-b border-slate-200/80 bg-slate-50/95 backdrop-blur">
+    <div className="min-h-[calc(100vh-5rem)] pb-28 sm:mx-auto sm:max-w-4xl sm:px-4 sm:py-5">
+      <section className="sm:overflow-hidden sm:rounded-[2rem] sm:border sm:border-slate-200/80 sm:bg-slate-100/95 sm:shadow-[0_24px_60px_rgba(15,23,42,0.08)]">
+        <div className="sticky top-0 z-20 border-b border-slate-200/80 bg-white sm:bg-slate-50/95 sm:backdrop-blur">
           <div className="flex items-center justify-between gap-3 px-4 py-4 sm:px-6">
             <button
               type="button"
@@ -871,27 +870,8 @@ export function DiscoverySettingsPage({
 }: {
   role: "talent" | "recruiter";
 }) {
-  const { user } = useKindredAuth();
-
   return (
     <div className="ui-fade-up">
-      <div className="mx-auto max-w-4xl px-4 pt-4 sm:px-0">
-        <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-slate-500 shadow-[0_12px_24px_rgba(15,23,42,0.05)]">
-          {role === "recruiter" ? (
-            <>
-              <ShieldCheckIcon className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-              Company discovery
-            </>
-          ) : (
-            <>
-              <SlidersHorizontalIcon className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-              Talent discovery
-            </>
-          )}
-          {user?.fullName ? <span className="text-slate-300">·</span> : null}
-          {user?.fullName ? <span className="normal-case tracking-normal">{user.fullName}</span> : null}
-        </div>
-      </div>
       {role === "recruiter" ? <RecruiterDiscoverySettingsForm /> : <TalentDiscoverySettingsForm />}
     </div>
   );

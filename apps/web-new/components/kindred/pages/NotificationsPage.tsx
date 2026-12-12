@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import { BellIcon, CheckCircle2Icon, SparklesIcon } from "../icons";
+import { BellIcon } from "../icons";
 import { useKindredAuth } from "../app/kindred-provider";
 import { notifications } from "../mock";
 import { Badge, Card } from "../primitives";
@@ -131,10 +131,9 @@ export function NotificationsPage() {
           ))}
         </section>
 
-        <section className="grid gap-4 lg:grid-cols-2">
+        <section>
           <Card className="p-5">
             <div className="flex items-center gap-2">
-              <SparklesIcon className="h-5 w-5 text-indigo-700" aria-hidden="true" />
               <h2 className="font-bold text-slate-950">Notification logic</h2>
             </div>
             <div className="mt-4 space-y-3 text-sm text-slate-700">
@@ -147,32 +146,6 @@ export function NotificationsPage() {
               <div className="rounded-2xl bg-slate-50 p-4">
                 Platform alerts keep CV parsing, privacy, and product updates visible.
               </div>
-            </div>
-          </Card>
-          <Card className="p-5">
-            <div className="flex items-center gap-2">
-              <CheckCircle2Icon className="h-5 w-5 text-emerald-700" aria-hidden="true" />
-              <h2 className="font-bold text-slate-950">Quick actions</h2>
-            </div>
-            <div className="mt-4 grid gap-2">
-              <Link
-                href="/jobs"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-              >
-                Open jobs workspace
-              </Link>
-              <Link
-                href="/network"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-              >
-                Review network activity
-              </Link>
-              <Link
-                href="/resume"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-indigo-700 px-4 text-sm font-semibold text-white hover:bg-indigo-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-              >
-                Refresh resume data
-              </Link>
             </div>
           </Card>
         </section>

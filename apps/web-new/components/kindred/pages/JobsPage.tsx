@@ -2,81 +2,75 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
-import { apiUrl } from "../../api";
-import { useKindredAuth } from "../app/kindred-provider";
-
-type Opening = {
-  id: string | number;
-  title: string;
-  company_name: string;
-  company_slug: string;
-  location: string;
-  salary_range: string;
-  status: string;
-};
-
-const action = "inline-flex min-h-11 items-center justify-center rounded-full bg-brand-700 px-5 text-sm font-bold text-white hover:bg-brand-800 focus-visible:outline-brand-600";
-const panel = "rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6";
-
-function Openings({ query }: { query: string }) {
-  const [jobs, setJobs] = useState<Opening[] | null>(null);
-  const [error, setError] = useState(false);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    async function load() {
-      try {
-        const response = await fetch(`${apiUrl}/jobs`, { signal: controller.signal });
-        if (!response.ok) throw new Error("Jobs unavailable");
-        const data = await response.json() as { jobs: Opening[] };
-        setJobs(data.jobs.filter(job => job.status === "published"));
-      } catch {
-        if (!controller.signal.aborted) setError(true);
-      }
-    }
-    void load();
-    return () => controller.abort();
-  }, []);
-
-  const visible = jobs?.filter(job =>
-    [job.title, job.company_name, job.location].join(" ").toLowerCase().includes(query.toLowerCase())
-  );
-  if (!visible?.length) {
-    return <p role="status" className="text-sm text-ink-mute">
-      {error ? "Openings could not be loaded. Please try again later." : !jobs ? "Loading openings..." :
-        query ? `No openings match "${query}".` : "No published openings yet."}
-    </p>;
-  }
-  return <ul className="divide-y divide-line">
-    {visible.map(job => <li key={job.id} className="py-3">
-      <Link href={`/companies/${encodeURIComponent(job.company_slug)}`} className="font-bold text-brand-700 hover:underline">
-        {job.title} at {job.company_name}
-      </Link>
-      <p className="text-sm text-ink-mute">{[job.location, job.salary_range].filter(Boolean).join(" · ")}</p>
-    </li>)}
-  </ul>;
-}
+import { Megaphone, Search } from "lucide-react";
+import { FindJobs } from "../jobs/FindJobs";
+import { OfferJobs } from "../jobs/OfferJobs";
+import { JobsGate } from "../jobs/board";
 
 export function JobsPage() {
-  const { user, hydrated } = useKindredAuth();
-  const query = useSearchParams().get("query")?.trim() ?? "";
+  const params = useSearchParams();
+  const query = params.get("query")?.trim() ?? "";
+  const offer = params.get("mode") === "offer";
+
+  function modeHref(showOffer: boolean) {
+    const next = new URLSearchParams(params.toString());
+    if (showOffer) next.set("mode", "offer");
+    else next.delete("mode");
+    return next.size ? `/jobs?${next}` : "/jobs";
+  }
 
   return (
-    <div className="mx-auto grid max-w-4xl items-start gap-4 md:grid-cols-2">
-      <h1 className="sr-only">Jobs</h1>
-      <section aria-labelledby="find-job" className={panel}>
-        <h2 id="find-job" className="text-xl font-extrabold text-ink">Find job</h2>
-        <p className="mb-4 mt-1 text-sm text-ink-mute">Browse openings and visit the company behind each role.</p>
-        {hydrated && (user ? <Openings query={query} /> : <Link className={action} href="/login">Log in to find a job</Link>)}
-      </section>
-      <section aria-labelledby="offer-job" className={panel}>
-        <h2 id="offer-job" className="text-xl font-extrabold text-ink">Offer job</h2>
-        <p className="mb-4 mt-1 text-sm text-ink-mute">Share an opportunity in a feed post. Include the role, location, and how to apply.</p>
-        {hydrated && <Link className={action} href={user ? "/post" : "/login"}>
-          {user ? "Write a job post" : "Log in to offer a job"}
-        </Link>}
-      </section>
-    </div>
+    <JobsGate>
+      <div className="mx-auto grid max-w-[620px] items-start gap-y-4 xl:max-w-[952px] xl:grid-cols-[minmax(0,620px)_300px] xl:gap-x-8">
+        <div className="col-start-1 space-y-4">
+          <header>
+            <h1 className="text-2xl font-extrabold tracking-tight text-ink">Jobs</h1>
+            <p className="mt-1 text-sm text-ink-mute">
+              {offer
+                ? "Post roles and manage who applies."
+                : "Browse roles matched to your profile and availability."}
+            </p>
+          </header>
+
+          <nav
+            aria-label="Jobs sections"
+            className="grid grid-cols-2 gap-1 rounded-2xl border border-line bg-white p-1 shadow-card"
+          >
+            {[
+              { id: "find", label: "Find a job", hint: "Roles matched to you", icon: Search },
+              { id: "offer", label: "Offer a job", hint: "Post and manage roles", icon: Megaphone },
+            ].map(({ id, label, hint, icon: Icon }) => {
+              const active = (id === "offer") === offer;
+              return (
+                <Link
+                  key={id}
+                  href={modeHref(id === "offer")}
+                  replace
+                  scroll={false}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex min-w-0 items-center gap-2 rounded-xl px-3 py-2.5 transition-colors focus-visible:outline-brand-600 ${
+                    active ? "bg-brand-600 text-white" : "text-ink"
+                  }`}
+                >
+                  <Icon aria-hidden="true" className="size-5 shrink-0" />
+                  <span>
+                    <span className="block text-sm font-extrabold">{label}</span>
+                    <span className={`block text-xs ${active ? "text-brand-100" : "text-ink-mute"}`}>
+                      {hint}
+                    </span>
+                  </span>
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+
+        {offer ? (
+          <OfferJobs />
+        ) : (
+          <FindJobs key={query} initialQuery={query} focusSearch={params.get("focus") === "search"} />
+        )}
+      </div>
+    </JobsGate>
   );
 }

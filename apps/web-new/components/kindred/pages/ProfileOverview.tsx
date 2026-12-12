@@ -5,6 +5,8 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { BriefcaseBusiness, ChevronRight, FileText, LogOut, MapPin, Pencil, Settings, ShieldCheck, UserRound, UserPlus } from "lucide-react";
 import { apiUrl, authedFetch } from "../../api";
+import { useKindredAuth } from "../app/kindred-provider";
+import { AvailabilityMatrix } from "../availability/AvailabilityMatrix";
 import { Avatar } from "../primitives";
 import type { ProfileWorkspace, ResumeWorkspace } from "../workspace-state";
 
@@ -48,6 +50,7 @@ export function ProfileOverview({ profile, resume, name, onEdit, onToggle, onSig
   onEdit: () => void; onToggle: () => void; onSignOut: () => void;
 }) {
   const [tab, setTab] = useState<(typeof tabs)[number]>("Posts");
+  const { hydrated, user, token } = useKindredAuth();
   const checks = [
     { label: "Headline", done: Boolean(profile.headline) },
     { label: "Location", done: Boolean(profile.location) },
@@ -65,20 +68,22 @@ export function ProfileOverview({ profile, resume, name, onEdit, onToggle, onSig
     <span className="h-1.5 w-1.5 rounded-full bg-current" />{profile.openToWork ? "Open to work" : "Not open to work"}
   </button>;
   const avatar = <span className="inline-flex rounded-full bg-white p-1 shadow-card"><Avatar src={profile.avatarSrc} alt={name} size={80} /></span>;
-  return <>
-    <div className="mx-auto max-w-md space-y-4 lg:hidden">
+  return <div className="mx-auto grid max-w-md gap-4 lg:max-w-none lg:grid-cols-[minmax(0,1fr)_minmax(200px,28%)] lg:gap-5">
+    <div className="space-y-4 lg:hidden">
       <header className="flex items-center justify-between"><h1 className="text-xl font-extrabold tracking-tight">My account</h1><button onClick={onEdit} aria-label="Edit profile" className="rounded-full p-2"><Pencil size={19} /></button></header>
       <div className="flex flex-col items-center pt-1 text-center">{avatar}<p className="mt-3 text-lg font-extrabold">{name}</p><p className="text-[13px] text-ink-mute">{profile.headline}</p>{status}</div>
       {overview}
       <Link href="/network" className="flex items-center justify-between gap-4 rounded-2xl bg-brand-700 p-4 text-white"><span><strong>Your network</strong><span className="mt-1 block text-[13px] text-brand-100">Discover people working in your field.</span></span><UserPlus size={36} /></Link>
-      <nav aria-label="Account" className="divide-y divide-line rounded-2xl border border-line bg-white px-2 py-1 shadow-card">
+    </div>
+    {hydrated && user && token && <div className="min-w-0 lg:col-start-1 lg:row-start-2">
+      <AvailabilityMatrix key={token} token={token} />
+    </div>}
+      <nav aria-label="Account" className="divide-y divide-line rounded-2xl border border-line bg-white px-2 py-1 shadow-card lg:hidden">
         <button onClick={onEdit} className={row}><UserRound className="h-10 w-10 rounded-full bg-brand-50 p-2.5 text-brand-600" />My account<ChevronRight size={16} className="ml-auto" /></button>
         {([{ href: "/resume", label: "My resume", icon: FileText }, { href: "/jobs", label: "Find roles", icon: BriefcaseBusiness }, { href: "/settings/privacy", label: "Security & privacy", icon: ShieldCheck }, { href: "/discovery-settings", label: "Discovery settings", icon: Settings }]).map(({ href, label, icon: Icon }) => <Link key={href} href={href} className={row}><Icon className="h-10 w-10 rounded-full bg-brand-50 p-2.5 text-brand-600" />{label}<ChevronRight size={16} className="ml-auto text-ink-faint" /></Link>)}
         <button onClick={onSignOut} className={`${row} text-rose-600`}><LogOut className="h-10 w-10 rounded-full bg-rose-50 p-2.5" />Sign out</button>
       </nav>
-    </div>
-    <div className="hidden gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(200px,28%)]">
-      <div className="min-w-0">
+      <div className="hidden min-w-0 lg:col-start-1 lg:row-start-1 lg:block">
         <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
           <Image width={960} height={160} src="/reference/profile-cover.jpg" alt="" className="h-28 w-full object-cover" />
           <div className="px-5 pb-5">
@@ -90,10 +95,11 @@ export function ProfileOverview({ profile, resume, name, onEdit, onToggle, onSig
             <ul className="mt-3 flex flex-wrap gap-2">{profile.skills.map(s => <li key={s} className="rounded-full bg-canvas px-3 py-1.5 text-xs font-bold">{s}</li>)}</ul>
           </div>
         </section>
-        <div className="my-4 flex gap-1.5">{tabs.map(t => <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)} className={`h-8 rounded-full border px-3.5 text-xs font-bold ${tab === t ? "border-brand-600 bg-brand-600 text-white" : "border-line bg-white text-ink-soft"}`}>{t}</button>)}</div>
+      </div>
+      <div className="hidden min-w-0 lg:col-start-1 lg:row-start-3 lg:block">
+        <div className="mb-4 flex gap-1.5">{tabs.map(t => <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)} className={`h-8 rounded-full border px-3.5 text-xs font-bold ${tab === t ? "border-brand-600 bg-brand-600 text-white" : "border-line bg-white text-ink-soft"}`}>{t}</button>)}</div>
         {tab === "Posts" ? <MyPosts /> : tab === "Experience" ? <div className="space-y-3">{resume.experience.length ? resume.experience.map((e,i) => <article key={i} className={card}><strong>{e.role}</strong><p className="text-sm text-ink-mute">{e.company} · {e.period}</p><p className="mt-2 text-sm">{e.impact}</p></article>) : <Link className={`${card} block`} href="/resume">Add experience to your resume</Link>}</div> : <div className="space-y-3">{profile.portfolio.length ? profile.portfolio.map(p => <article key={p.id} className={card}>{p.type === "video" ? <video src={p.src} controls className="max-h-72" /> : <img src={p.src} alt={p.title} className="max-h-72" />}<strong>{p.title}</strong></article>) : <button className={card} onClick={onEdit}>Add your first portfolio item</button>}</div>}
       </div>
-      <aside className="space-y-4">{overview}<Link className={`${card} block font-bold text-brand-700`} href="/jobs">Explore roles <ChevronRight size={16} className="inline" /></Link></aside>
-    </div>
-  </>;
+      <aside className="hidden space-y-4 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:block">{overview}<Link className={`${card} block font-bold text-brand-700`} href="/jobs">Explore roles <ChevronRight size={16} className="inline" /></Link></aside>
+  </div>;
 }

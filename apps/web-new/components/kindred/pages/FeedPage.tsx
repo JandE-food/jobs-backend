@@ -62,6 +62,7 @@ type SyncedFeedMedia = {
 
 type SyncedFeedPost = {
   id: string;
+  authorId?: string;
   channel: "Work" | "Showcase" | "Local";
   body: string;
   tags: string[];
@@ -330,7 +331,7 @@ function mapSyncedPostToWebItem(post: SyncedFeedPost): Extract<FeedItem, { kind:
     channel: post.channel,
     author: {
       id:
-        post.authorName
+        post.authorId || post.authorName
           .toLowerCase()
           .replace(/[^a-z0-9]+/g, "-")
           .replace(/^-+|-+$/g, "") || `author-${post.id}`,
@@ -340,7 +341,7 @@ function mapSyncedPostToWebItem(post: SyncedFeedPost): Extract<FeedItem, { kind:
       location: post.authorLocation,
       avatar: post.authorAvatarUri || "",
     },
-    time: formatSyncedPostTime(post.updatedAt || post.createdAt),
+    time: formatSyncedPostTime(post.createdAt),
     body: post.body,
     tags: post.tags,
     likes: 0,
@@ -356,7 +357,8 @@ function mapSyncedPostToWebItem(post: SyncedFeedPost): Extract<FeedItem, { kind:
 }
 
 async function fetchSyncedFeedPosts(token: string) {
-  const response = await fetch(`${apiUrl}/feed/posts`, {
+  const response = await fetch(`${apiUrl}/feed/posts/network`, {
+    cache: "no-store",
     headers: {
       Authorization: `Bearer ${token}`,
     },
@@ -371,7 +373,7 @@ async function fetchSyncedFeedPosts(token: string) {
 }
 
 async function upsertSyncedFeedPost(token: string, post: SyncedFeedPost) {
-  await fetch(`${apiUrl}/feed/posts`, {
+  const response = await fetch(`${apiUrl}/feed/posts`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -379,6 +381,8 @@ async function upsertSyncedFeedPost(token: string, post: SyncedFeedPost) {
     },
     body: JSON.stringify({ post }),
   });
+  if (!response.ok) throw new Error("Unable to publish your post.");
+  return ((await response.json()) as { post: SyncedFeedPost }).post;
 }
 
 function buildAiDraft(
@@ -968,11 +972,17 @@ export function FeedPage() {
     userEmail: user?.email,
   };
   const [feedItems, setFeedItems] = useState<FeedItem[]>([]);
+  const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading");
+  const emptyTitle = token && loadState === "error" ? "Unable to load feed"
+    : token && loadState === "loading" ? "Loading posts..." : "No posts yet";
+  const emptyDescription = !token ? "Log in to load your home feed."
+    : loadState === "error" ? "Reload the page to try again."
+    : loadState === "ready" ? "Published updates from across the network appear here." : "";
   const [composerText, setComposerText] = useState("");
   const [composerMedia, setComposerMedia] = useState<ComposerMedia[]>([]);
   const [composerStatus, setComposerStatus] = useState("");
   const [composerChannel, setComposerChannel] = useState<Exclude<FeedMode, "All">>("Work");
-  const [shortsMode, setShortsMode] = useState<"curated" | "latest">("curated");
+  const [shortsMode, setShortsMode] = useState<"curated" | "latest">("latest");
   const [sharedShortIds, setSharedShortIds] = useState<Record<string, boolean>>({});
   const [activeIndex, setActiveIndex] = useState(0);
   const [commentsOpen, setCommentsOpen] = useState(false);
@@ -1025,28 +1035,15 @@ export function FeedPage() {
     () => new Map(rankedDiscoveryItems.map((entry) => [entry.item.id, entry])),
     [rankedDiscoveryItems],
   );
-  const rankedFeedItems = useMemo(
-    () => rankedDiscoveryItems.map((entry) => entry.item),
-    [rankedDiscoveryItems],
+  const streamItems = useMemo(
+    () => shortsMode === "latest" ? feedItems : rankedDiscoveryItems.map((entry) => entry.item),
+    [feedItems, rankedDiscoveryItems, shortsMode],
   );
-  const mediaPosts = useMemo(
-    () =>
-      rankedFeedItems.filter(
-        (item): item is Extract<FeedItem, { kind: "post" }> =>
-          item.kind === "post" && Boolean(item.media?.length),
-      ),
-    [rankedFeedItems],
-  );
-  const streamItems = useMemo(() => rankedFeedItems, [rankedFeedItems]);
   const shortsItems = useMemo(() => {
-    const base = mediaPosts;
+    const base = streamItems.filter((item): item is Extract<FeedItem, { kind: "post" }> => item.kind === "post");
 
     if (shortsMode === "latest") {
-      return [...base].sort((left, right) => {
-        const leftValue = parseFloat(left.time) || 0;
-        const rightValue = parseFloat(right.time) || 0;
-        return leftValue - rightValue;
-      });
+      return base;
     }
 
     return [...base].sort((left, right) => {
@@ -1056,7 +1053,7 @@ export function FeedPage() {
       const rightScore = right.likes * 2 + right.comments * 3;
       return rightDiscovery + rightScore - (leftDiscovery + leftScore);
     });
-  }, [discoveryMetaById, mediaPosts, shortsMode]);
+  }, [discoveryMetaById, streamItems, shortsMode]);
 
   const immersiveShorts = useMemo<ImmersiveShortItem[]>(
     () =>
@@ -1235,8 +1232,9 @@ export function FeedPage() {
   }, []);
 
   useEffect(() => {
+    setFeedItems([]);
+    setLoadState("loading");
     if (!token) {
-      setFeedItems([]);
       return;
     }
 
@@ -1248,9 +1246,12 @@ export function FeedPage() {
           return;
         }
 
-        setFeedItems(posts.map(mapSyncedPostToWebItem));
+        const loaded = posts.map(mapSyncedPostToWebItem);
+        const loadedIds = new Set(loaded.map((post) => post.id));
+        setFeedItems((current) => [...current.filter((post) => !loadedIds.has(post.id)), ...loaded]);
+        setLoadState("ready");
       })
-      .catch(() => undefined);
+      .catch(() => { if (active) setLoadState("error"); });
 
     return () => {
       active = false;
@@ -1355,7 +1356,7 @@ export function FeedPage() {
 
     const nextPost: Extract<FeedItem, { kind: "post" }> = {
       kind: "post",
-      id: `post-${Date.now()}`,
+      id: `post-${crypto.randomUUID()}`,
       channel: composerChannel,
       author,
       time: "Just now",
@@ -1377,8 +1378,10 @@ export function FeedPage() {
 
     try {
       const syncedPost = mapWebPostToSyncedPost(nextPost);
-      await upsertSyncedFeedPost(token, syncedPost);
-      setFeedItems((current) => [mapSyncedPostToWebItem(syncedPost), ...current]);
+      const saved = await upsertSyncedFeedPost(token, syncedPost);
+      const item = mapSyncedPostToWebItem({ ...saved, authorId: String(user.id) });
+      setFeedItems((current) => [item, ...current.filter((post) => post.id !== item.id)]);
+      setActiveIndex(0);
       setComposerText("");
       setComposerMedia([]);
       setComposerChannel("Work");
@@ -1734,7 +1737,7 @@ export function FeedPage() {
           options?.className,
         )}
       >
-        <VideoIcon className="h-8 w-8" aria-hidden="true" />
+        <span className="text-lg font-semibold">{short.authorName}</span>
       </div>
     );
   }
@@ -2041,9 +2044,9 @@ export function FeedPage() {
         ) : (
           <div className="grid h-[100svh] place-items-center bg-slate-950 px-6 text-center text-white">
             <div>
-              <h2 className="font-display text-2xl font-bold">No shorts yet</h2>
+              <h2 className="font-display text-2xl font-bold">{emptyTitle}</h2>
               <p className="mt-3 text-sm leading-6 text-white/75">
-                {user ? "Your synced shorts will appear here once you publish video updates." : "Log in to load your home feed and publish your first short."}
+                {emptyDescription}
               </p>
             </div>
           </div>
@@ -2322,12 +2325,10 @@ export function FeedPage() {
               ) : (
                 <Card className="mx-auto max-w-[calc(22rem+2cm)] border-slate-200/90 bg-white/95 p-8 text-center">
                   <h2 className="font-display text-xl font-bold text-slate-950">
-                    No shorts yet
+                    {emptyTitle}
                   </h2>
                   <p className="mt-2 text-sm leading-6 text-slate-600">
-                    {user
-                      ? "Your synced video posts will appear here once they are published."
-                      : "Log in to load your feed and start posting real updates."}
+                    {emptyDescription}
                   </p>
                 </Card>
               )}

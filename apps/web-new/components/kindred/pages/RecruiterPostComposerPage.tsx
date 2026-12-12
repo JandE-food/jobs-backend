@@ -109,7 +109,7 @@ export function RecruiterPostComposerPage() {
       .filter(Boolean);
 
     const nextPost: RecruiterSyncedFeedPost = {
-      id: `recruiter-post-${Date.now()}`,
+      id: `recruiter-post-${crypto.randomUUID()}`,
       channel: "Showcase",
       body: caption.trim() || "Recruiter update",
       tags: tags.length ? tags : ["Recruiter update", "Hiring"],
