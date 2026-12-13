@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 
-import { CookieBanner } from "@/components/cookie-banner";
 import { KindredChrome } from "@/components/kindred/app/kindred-chrome";
 import { KindredProvider } from "@/components/kindred/app/kindred-provider";
 
@@ -20,10 +19,7 @@ export default function RootLayout({
     <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <body>
         <KindredProvider>
-          <KindredChrome>
-            {children}
-            <CookieBanner />
-          </KindredChrome>
+          <KindredChrome>{children}</KindredChrome>
         </KindredProvider>
       </body>
     </html>
