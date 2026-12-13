@@ -608,7 +608,7 @@ function SettingsScaffold({
           </div>
         </div>
 
-        <div className="space-y-6 px-4 py-5 sm:px-6 sm:py-6">
+        <div className="space-y-6 py-5 sm:px-6 sm:py-6">
           <Card className="border-slate-200 bg-white/95 p-5">
             <div className="flex items-start gap-4">
               <div className="grid h-12 w-12 shrink-0 place-items-center rounded-[1.25rem] bg-slate-950 text-white">

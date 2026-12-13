@@ -137,7 +137,7 @@ export function KindredChrome({ children }: { children: ReactNode }) {
         </Suspense>
         <div
           className={`mx-auto flex w-full max-w-[1440px] gap-8 ${
-            immersiveFeedRoute ? "px-0 sm:px-4" : "px-4"
+            immersiveFeedRoute || discoverySettingsRoute ? "px-0 sm:px-4" : "px-4"
           }`}
         >
           <aside className="hidden w-[260px] shrink-0 lg:block">
